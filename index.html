@@ -333,6 +333,29 @@ textarea.stext{min-height:280px}
 .fit{margin:2px 0 0!important;font-size:14px!important;font-weight:600}
 .anal{display:grid;gap:10px}
 .anal .k{margin-bottom:2px}
+.vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vboard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;align-items:start;scroll-snap-type:x proximity}
+.vcol{background:var(--col);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:160px;scroll-snap-align:start;transition:box-shadow .15s}
+.vcol.over{box-shadow:inset 0 0 0 2px var(--focus)}
+.vcol .colh h2{font-size:14px}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:grab;display:grid;gap:6px}
+.vcard:hover{border-color:var(--mute)}
+.vcard.drag{opacity:.4}
+.vcard h3{font-size:15px;line-height:1.3;margin:0;font-weight:600;overflow-wrap:anywhere}
+.vcard.blocked,.card.isblk{border-color:var(--red)}
+.blk{font-size:13px;font-weight:700;color:#fff;background:var(--red);border-radius:8px;padding:4px 8px;justify-self:start}
+.nxt{font-size:13px;line-height:1.35;background:var(--col);border-radius:8px;padding:5px 8px}
+.vcard .nxt{background:var(--bg)}
+.nxt b{font-weight:800}
+.tag.bl{background:var(--red);color:#fff;padding:3px 10px;border-radius:999px;font-size:13px}
+.vinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;font-size:14px}
+.vinfo>div:not(.blk){background:var(--col);border-radius:10px;padding:8px 10px}
+.blkrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.chk2{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:15px!important;color:var(--ink)!important;min-height:44px}
+.chk2 input{width:20px;height:20px;accent-color:var(--red)}
+.span3b{grid-column:1/-1}
+.blkc[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:600px){.vboard{grid-auto-columns:80vw;scroll-snap-type:x mandatory}.blkrow{grid-template-columns:minmax(0,1fr)}}
 .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-4px}
 .hotc[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .chrow .chniche{grid-column:1/-1;min-height:64px}
@@ -350,7 +373,7 @@ textarea.stext{min-height:280px}
 <header class="top band">
 <div class="brand"><span class="rec" aria-hidden="true"></span><h1>Доска студии</h1></div>
 <nav class="tabs" aria-label="Разделы"><button data-act="view" data-view="board">Доска задач</button><button data-act="view" data-view="team">Команда и роли</button><button data-act="view" data-view="calls">Созвоны</button><button data-act="view" data-view="assets">Assets</button><button data-act="view" data-view="guide">Работа с Claude</button></nav>
-<div class="right"><span id="online" class="online"></span><span id="sync">Подключаюсь…</span><button class="btn" id="meBtn" data-act="me">Кто я?</button><a class="btn" href="upload/" style="text-decoration:none;color:inherit">Загрузка видео ↗</a><button class="btn" data-act="channels">Каналы</button><button class="btn" data-act="cols">Колонки</button><button class="btn primary" data-act="new">+ Новая задача</button></div>
+<div class="right"><span id="online" class="online"></span><span id="sync">Подключаюсь…</span><button class="btn" id="meBtn" data-act="me">Кто я?</button><a class="btn" href="upload/" style="text-decoration:none;color:inherit">Загрузка видео ↗</a><button class="btn" data-act="channels">Каналы</button><button class="btn" data-act="cols">Колонки</button><button class="btn" data-act="backup">Резервная копия</button><button class="btn primary" data-act="new">+ Новая задача</button></div>
 </header>
 <div id="alert" class="alert band" hidden role="status"></div>
 <div id="tools"><div class="people band" id="people"></div>
@@ -585,7 +608,10 @@ function assetForm(kind,a,pre){a=a||{};pre=pre||{};CAV=null;setTimeout(()=>{if(k
  const T={script:'Сценарий',competitor:'Конкурент',inspo:'Вдохновение',music:'Трек для монтажа'}[kind];let f='';
  if(kind==='script')f=`<label>Название<input class="inp" id="af-title" value="${esc(a.title||pre.title||'')}" placeholder="Например: Every US citizen does this"></label>
   <div class="grid2">${chSel}<label>Рубрика<input class="inp" id="af-rubric" list="af-rl" value="${esc(a.rubric||pre.rubric||'')}"><datalist id="af-rl">${Object.values(RUBRICS).flat().map(r=>`<option value="${esc(r)}">`).join('')}</datalist></label></div>
-  <div class="grid2"><label>Статус<select class="inp" id="af-stage">${opt(STAGES.map(s=>[s[0],s[1]]),a.stage||'draft')}</select></label><label>Тема<input class="inp" id="af-topic" value="${esc(a.topic||pre.topic||'')}"></label></div>
+  <div class="grid2"><label>Этап<select class="inp" id="af-stage">${opt(STAGES.map(s=>[s[0],s[1]]),a.stage||pre.stage||'draft')}</select></label><label>Тема<input class="inp" id="af-topic" value="${esc(a.topic||pre.topic||'')}"></label></div>
+  <div class="span3"><span class="flabel">Ответственные за следующий шаг</span><div class="whopick" id="af-who">${S.people.map(p=>`<button type="button" class="wp" data-act="wp" data-id="${esc(p.id)}" aria-pressed="${(a.owners||[]).includes(p.id)}">${av(p)}${esc(p.name)}</button>`).join('')}<button type="button" class="wp all" data-act="wpall">Вся команда</button></div></div>
+  <label>Следующий шаг<input class="inp" id="af-next" value="${esc(a.next||'')}" placeholder="Например: записать озвучку в ElevenLabs"></label>
+  <div class="blkrow"><label class="chk2"><input type="checkbox" id="af-blk"${a.blocked?' checked':''}> Заблокировано</label><input class="inp" id="af-blkw" value="${esc(a.blockedWhy||'')}" placeholder="Что мешает или кого ждём"></div>
   <label>Текст сценария<textarea class="inp stext" id="af-text" placeholder="Вставьте сюда ответ Claude целиком">${esc(a.text||'')}</textarea></label>`;
  else if(kind==='competitor')f=`<label>Ссылка на канал или видео<input class="inp" id="af-url" value="${esc(a.url||pre.url||'')}" placeholder="https://www.youtube.com/@…"></label>
   <div class="avrow"><span id="af-avbox">${okImg(a.avatar)?`<img class="cav" src="${a.avatar}" alt="">`:''}</span><span class="sub" id="af-ytst">${okImg(a.avatar)?'Аватарка уже есть. Новая ссылка подтянет новую.':'Вставьте ссылку, и аватарка с названием подтянутся сами.'}</span></div>
@@ -606,7 +632,7 @@ async function takeFile(file){const form=$('#af');if(!form||!file)return;const k
 async function saveAssetForm(form){if(!db){toast('Нет связи с базой');return}const kind=form.dataset.kind,id=form.dataset.id||aUid(),old=AS.find(x=>x.id===id),btn=$('#af-save');
  const v={kind,status:'asset',title:(g('af-title')||'').trim(),url:(g('af-url')||'').trim(),note:(g('af-note')||'').trim(),ch:g('af-ch')||''};
  if(kind==='competitor'){v.niche=g('af-niche').trim();v.style=g('af-style').trim();v.subs=g('af-subs').trim();v.format=g('af-fmt')||'';v.prio=!!($('#af-prio')||{}).checked;if(CAV&&CAV.avatar){v.avatar=CAV.avatar;v.avatarTried=false}if(CAV&&CAV.chUrl)v.chUrl=CAV.chUrl}
- if(kind==='script'){v.rubric=g('af-rubric').trim();v.stage=g('af-stage')||'draft';v.topic=g('af-topic').trim();v.text=g('af-text');if(!v.text.trim()&&!v.topic&&!v.title){toast('Вставьте текст сценария или тему');return}if(!v.title)v.title=(v.topic||v.text.trim().split('\n')[0]||'Сценарий').slice(0,80)}
+ if(kind==='script'){v.rubric=g('af-rubric').trim();v.stage=g('af-stage')||'draft';v.owners=[...document.querySelectorAll('#af-who .wp[aria-pressed=true]')].map(x=>x.dataset.id);v.next=(g('af-next')||'').trim();v.blocked=!!($('#af-blk')||{}).checked;v.blockedWhy=v.blocked?(g('af-blkw')||'').trim():'';v.topic=g('af-topic').trim();v.text=g('af-text');if(!v.text.trim()&&!v.topic&&!v.title){toast('Вставьте текст сценария или тему');return}if(!v.title)v.title=(v.topic||v.text.trim().split('\n')[0]||'Сценарий').slice(0,80)}
  if(kind==='competitor'&&!v.title){toast('Впишите название канала');return}
  if(kind==='inspo'&&!v.url&&!(APEND&&APEND.full)&&!(old&&old.thumb)){toast('Добавьте картинку или ссылку');return}
  if(kind==='music'&&!v.url&&!(APEND&&APEND.file)&&!(old&&old.fileId)){toast('Загрузите трек или дайте ссылку');return}
@@ -638,7 +664,7 @@ const RUBRICS={history:['Unique History','Unique Humans'],whatif:['Creative Situ
 const FORMATS=[['s60','Shorts до 60 секунд'],['s180','Shorts до 3 минут'],['long','Длинное видео 8–10 минут']];
 const LANGS=[['en','Английский'],['ru','Русский']];
 const TONES=[['mystery','Загадочная, интригующая'],['energy','Энергичная, быстрая'],['calm','Спокойная, рассказчик'],['fun','С юмором']];
-const STAGES=[['draft','Черновик','#9aa3b2'],['ready','Готов к монтажу','#2357ff'],['prod','В монтаже','#ff8a00'],['pub','Опубликован','#00a862']];
+const STAGES=[['idea','Идея','#9aa3b2'],['draft','Сценарий','#6b5bff'],['review','Проверка сценария','#d4137f'],['ready','Озвучка и картинки','#2357ff'],['prod','Монтаж','#ff8a00'],['qc','Проверка перед публикацией','#e5202e'],['pub','Опубликовано','#00a862']];
 const GEN=()=>{const g=Object.assign({ch:(S.channels[0]||{}).id||'',rubric:'',topic:'',format:'s60',lang:'en',tone:'mystery',extra:''},UI.gen||{});if(!S.channels.some(c=>c.id===g.ch))g.ch=(S.channels[0]||{}).id||'';return g};
 const rubricsOf=ch=>RUBRICS[ch]||[];
 function buildPrompt(g){const c=C(g.ch)||{name:'',niche:''},fm=(FORMATS.find(f=>f[0]===g.format)||FORMATS[0])[1],lang=(LANGS.find(l=>l[0]===g.lang)||LANGS[0])[1],tone=(TONES.find(t=>t[0]===g.tone)||TONES[0])[1],health=/health/i.test(g.rubric||'');
@@ -648,7 +674,7 @@ function buildPrompt(g){const c=C(g.ch)||{name:'',niche:''},fm=(FORMATS.find(f=>
  ...(()=>{const gd=GUIDE();if(!gd||!gd.formulas)return[];const tip=(gd.channels||[]).find(c=>c.ch===g.ch);return['','Хук строй по одной из проверенных формул (подбери лучшую под тему и скажи, какую выбрал):',...gd.formulas.map(f=>`— ${f.name}: ${f.how} Пример: ${f.ex}`),'Удержание: '+(gd.retention||[]).slice(0,5).join('; ')+'.',tip?'Совет для этого канала: '+tip.tip:'']})(),'',
  'Факты проверяй. Если в чём-то не уверен, отметь это прямо в сценарии.',health?'Это тема о здоровье: без диагнозов и дозировок, в конце короткий совет обратиться к врачу, если симптом повторяется.':''].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n').trim()}
 function genPanel(){const g=GEN(),rs=rubricsOf(g.ch);
- return `<section class="gen"><h3>Генератор сценария</h3><p class="sub">Выберите канал и рубрику, впишите тему. Сайт соберёт подробный запрос, его останется отправить в Claude. Готовый сценарий сохраните в библиотеку ниже.</p>
+ return `<section class="gen"><h3>Генератор сценария</h3><p class="sub">Выберите канал и рубрику, впишите тему. Сайт соберёт подробный запрос, его останется отправить в Claude. Готовый сценарий сохраните кнопкой «Сохранить сценарий»: он появится карточкой на доске роликов выше.</p>
  <div class="ggrid"><label>Канал<select class="inp" id="g-ch" data-gen="ch">${opt(S.channels.map(c=>[c.id,c.name]),g.ch)}</select></label>
  <label>Рубрика<select class="inp" id="g-rubric" data-gen="rubric">${opt([['','Без рубрики'],...rs.map(r=>[r,r])],g.rubric)}</select></label>
  <label>Формат<select class="inp" data-gen="format">${opt(FORMATS,g.format)}</select></label>
@@ -658,10 +684,7 @@ function genPanel(){const g=GEN(),rs=rubricsOf(g.ch);
  <label class="gfull">Пожелания<input class="inp" data-gen="extra" value="${esc(g.extra)}" placeholder="например, без шока и кликбейта, концовка с вопросом зрителю"></label></div>
  <div class="acts"><button class="btn primary" data-act="gbuild">Собрать запрос</button><button class="btn" data-act="gcopy">Скопировать</button><button class="btn" data-act="gopen">Открыть в Claude</button><button class="btn" data-act="gapp">В приложении Claude</button><button class="btn sp" data-act="gsave">Сохранить сценарий</button></div>
  <textarea class="inp gout" id="g-out" readonly aria-label="Готовый запрос для Claude">${esc(buildPrompt(g))}</textarea></section>`}
-function scriptsBody(){const L=aFiltered('script');
- return `<h3 class="libh first">Библиотека сценариев</h3>`+(L.length?`<div class="agrid">${L.map(a=>{const sg=STAGES.find(s=>s[0]===a.stage)||STAGES[0];return `<article class="acard script"><div class="ah"><b>${esc(a.title)}</b></div>
- <div class="srow">${chTag(a.ch)}${a.rubric?`<span class="sub">${esc(a.rubric)}</span>`:''}<select class="stage" data-sstage="${esc(a.id)}" aria-label="Статус сценария" style="--c:${sg[2]}">${opt(STAGES.map(s=>[s[0],s[1]]),sg[0])}</select></div>
- ${a.text?`<p class="sprev">${esc(a.text.slice(0,260))}</p>`:''}<div class="acts"><button class="btn" data-act="sview" data-id="${esc(a.id)}">Открыть</button><button class="btn" data-act="stask" data-id="${esc(a.id)}">Создать задачу</button></div>${aMeta(a)}</article>`}).join('')}</div>`:'<div class="empty">Пока нет сценариев. Соберите запрос в генераторе ниже, отправьте в Claude и сохраните результат.</div>')+genPanel()+guideHtml()}
+function scriptsBody(){return videoBoard()+genPanel()+guideHtml()}
 
 document.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.gen){UI.gen=Object.assign(GEN(),{[el.dataset.gen]:el.value});if(el.dataset.gen==='ch')UI.gen.rubric='';saveUI();if(el.dataset.gen==='ch')renderAssets();else $('#g-out').value=buildPrompt(GEN())}
@@ -737,10 +760,38 @@ function analHtml(a){const x=a.analysis;if(!x||!x.formula)return'';
  ${x.fit?`<p class="fit">${esc(x.fit)}</p>`:''}</details>`}
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='hguide'){UI.hgClosed=!e.target.open;saveUI()}},true);
 
+/* ---- доска роликов (Сценарии) ---- */
+const stageOf=a=>STAGES.some(s=>s[0]===a.stage)?a.stage:'draft';
+const ownNames=ws=>ws.map(id=>P(id)?P(id).name:'?').join(', ');
+const vcard=a=>{const ws=a.owners||[];return `<article class="vcard${a.blocked?' blocked':''}" draggable="true" data-vid="${esc(a.id)}" tabindex="0"><div class="meta">${chTag(a.ch)}${a.rubric?`<span>${esc(a.rubric)}</span>`:''}</div><h3>${esc(a.title)}</h3>${a.blocked?`<div class="blk">Заблокировано${a.blockedWhy?': '+esc(a.blockedWhy):''}</div>`:''}${a.next?`<div class="nxt"><b>Дальше:</b> ${esc(a.next)}</div>`:''}<div class="foot">${ws.length?`<span class="avs">${ws.slice(0,4).map(id=>av(P(id))).join('')}</span><span>${esc(ownNames(ws))}</span>`:'<span>Не назначено</span>'}</div></article>`};
+function videoBoard(){const L=aFiltered('script'),nb=L.filter(a=>a.blocked).length;
+ const cols=STAGES.map(([k,n,c])=>{const xs=L.filter(a=>stageOf(a)===k);return `<section class="vcol" data-vcol="${k}"><div class="colh"><i class="st" style="--c:${c}"></i><h2>${n}</h2><span class="cnt">${xs.length}</span><button class="add" data-act="vnew" data-st="${k}" aria-label="Добавить ролик в этап ${esc(n)}">+</button></div>${xs.map(vcard).join('')||'<div class="empty">Перетащите сюда ролик</div>'}</section>`}).join('');
+ return `<div class="vhead"><h3 class="libh first">Ролики: от идеи до публикации</h3>${nb?`<span class="tag bl">Заблокировано: ${nb}</span>`:''}</div><p class="sub">Одна карточка — один ролик со сценарием. Перетаскивайте карточку между этапами, на телефоне этап меняется внутри карточки.</p><div class="vboard">${cols}</div>`}
+function openScript(id){const x=AS.find(x=>x.id===id);if(!x)return;const sg=STAGES.find(s=>s[0]===stageOf(x));const ws=x.owners||[];
+ modal(`<div class="wrap"><div class="mh"><h2>${esc(x.title)}</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
+ <div class="srow">${chTag(x.ch)}${x.rubric?`<span class="sub">${esc(x.rubric)}</span>`:''}<span class="tag" style="background:color-mix(in srgb,${sg[2]} 18%,transparent)">${esc(sg[1])}</span></div>
+ <div class="vinfo"><div><span class="k">Ответственные</span>${ws.length?esc(ownNames(ws)):'Не назначено'}</div><div><span class="k">Следующий шаг</span>${x.next?esc(x.next):'Не указан'}</div>${x.blocked?`<div class="blk">Заблокировано${x.blockedWhy?': '+esc(x.blockedWhy):''}</div>`:''}${x.topic?`<div><span class="k">Тема</span>${esc(x.topic)}</div>`:''}</div>
+ <pre class="stextv">${esc(x.text||'Текст пока не вставлен')}</pre><div class="acts"><button class="btn primary" data-act="aedit" data-id="${esc(x.id)}">Изменить</button><button class="btn" data-act="scopy" data-id="${esc(x.id)}">Скопировать текст</button><button class="btn" data-act="stask" data-id="${esc(x.id)}">Создать задачу на доске</button><button class="btn danger sp" data-act="adel" data-id="${esc(x.id)}">Удалить</button></div></div>`)}
+function moveVideo(id,st){const x=AS.find(x=>x.id===id);if(!x||stageOf(x)===st||!db)return;x.stage=st;renderAssets();db.collection('tasks').doc(id).update({stage:st}).then(()=>toast('«'+short(x.title)+'» → '+STAGES.find(s=>s[0]===st)[1])).catch(()=>toast('Не удалось сохранить'))}
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.vcard');if(!c)return;e.dataTransfer.setData('text/vid',c.dataset.vid);e.dataTransfer.effectAllowed='move';c.classList.add('drag')});
+document.addEventListener('dragend',e=>{const c=e.target.closest&&e.target.closest('.vcard');if(c)c.classList.remove('drag');document.querySelectorAll('.vcol.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('.vcol');if(!c||![...e.dataTransfer.types].includes('text/vid'))return;e.preventDefault();document.querySelectorAll('.vcol.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+document.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('.vcol');if(!c)return;const id=e.dataTransfer.getData('text/vid');if(!id)return;e.preventDefault();e.stopPropagation();c.classList.remove('over');moveVideo(id,c.dataset.vcol)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('vcard'))openScript(e.target.dataset.vid)});
+
+/* ---- резервная копия ---- */
+async function downloadBackup(){toast('Собираю копию…');let dump;
+ try{if(mode==='fb'&&db){const t=await db.collection('tasks').get(),meta=(await db.collection('studio').doc('meta').get()).data()||{},pres=(await db.collection('studio').doc('presence').get()).data()||{};
+  dump={exportedAt:new Date().toISOString(),site:location.href.split('?')[0],studio:{meta,presence:pres},tasks:Object.fromEntries(t.docs.map(d=>[d.id,d.data()]))}}
+  else dump={exportedAt:new Date().toISOString(),local:S};
+  const s=JSON.stringify(dump,(k,v)=>v&&typeof v.toDate==='function'?{__ts:v.toDate().toISOString()}:v,1),u=URL.createObjectURL(new Blob([s],{type:'application/json'})),l=document.createElement('a');
+  l.href=u;l.download='studio-board-backup-'+TODAY+'.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  toast('Копия скачана: '+(dump.tasks?Object.keys(dump.tasks).length+' записей':'локальные данные'))}catch(e){console.error(e);toast('Не удалось собрать копию')}}
+
 /* ---- отрисовка ---- */
-function match(t){const q=UI.q.trim().toLowerCase();return(!UI.hot||isHot(t))&&(!UI.who||has(t,UI.who))&&(UI.ch==='*'||t.ch===UI.ch)&&(!q||(t.title+' '+(t.desc||'')).toLowerCase().includes(q))}
+function match(t){const q=UI.q.trim().toLowerCase();return(!UI.hot||isHot(t))&&(!UI.blk||t.blocked)&&(!UI.who||has(t,UI.who))&&(UI.ch==='*'||t.ch===UI.ch)&&(!q||(t.title+' '+(t.desc||'')).toLowerCase().includes(q))}
 function card(t){const n=(t.comments||[]).length;
-const ht=heat(t);return `<article class="card${t.status==='done'?' done':''}${ht?' '+ht:''}${unread(t).length?' unread':''}" draggable="true" tabindex="0" data-id="${esc(t.id)}"><div class="meta">${chTag(t.ch)}<span>${esc(t.type)}</span>${prio(t.prio)}</div>${ht?`<div class="nudge">${esc(pick(ht==='fire'?NUDGE_LATE:NUDGE_TODAY,t.id))}</div>`:''}<h3>${esc(t.title)}</h3>${(()=>{const b=blocker(t);return b?`<div class="wait">После: ${esc(short(b.title))}</div>`:''})()}${lastBubble(t)}<div class="foot">${whoAv(t)}<span>${esc(whoName(t))}</span>${n?`<span class="ccount${unread(t).length?' new':''}">${CBUB}${n}</span>`:''}${dueTxt(t)}</div></article>`}
+const ht=heat(t);return `<article class="card${t.status==='done'?' done':''}${ht?' '+ht:''}${unread(t).length?' unread':''}${t.blocked&&t.status!=='done'?' isblk':''}" draggable="true" tabindex="0" data-id="${esc(t.id)}"><div class="meta">${chTag(t.ch)}<span>${esc(t.type)}</span>${prio(t.prio)}</div>${ht?`<div class="nudge">${esc(pick(ht==='fire'?NUDGE_LATE:NUDGE_TODAY,t.id))}</div>`:''}<h3>${esc(t.title)}</h3>${(()=>{const b=blocker(t);return b?`<div class="wait">После: ${esc(short(b.title))}</div>`:''})()}${t.blocked?`<div class="blk">Заблокировано${t.blockedWhy?': '+esc(t.blockedWhy):''}</div>`:''}${t.next&&t.status!=='done'?`<div class="nxt"><b>Дальше:</b> ${esc(t.next)}</div>`:''}${lastBubble(t)}<div class="foot">${whoAv(t)}<span>${esc(whoName(t))}</span>${n?`<span class="ccount${unread(t).length?' new':''}">${CBUB}${n}</span>`:''}${dueTxt(t)}</div></article>`}
 function renderBoard(){$('#board').innerHTML=COLS.map(([k,name,c])=>{const ts=S.tasks.filter(t=>stOf(t)===k&&match(t)).sort((a,b)=>a.order-b.order);
 return `<section class="col" data-col="${k}"><div class="colh"><i class="st" style="--c:${c}"></i><h2>${name}</h2><span class="cnt">${ts.length}</span><button class="add" data-act="new" data-st="${k}" aria-label="Добавить задачу в колонку ${name}">+</button></div>${ts.map(card).join('')||'<div class="empty">Перетащите сюда задачу</div>'}</section>`}).join('')+'<button class="addcol" data-act="cols">+ Колонка</button>'}
 function renderPeople(){const n=S.people.length;
@@ -748,7 +799,8 @@ $('#people').innerHTML=`<button class="pchip" data-act="who" data-id="" aria-pre
 return `<button class="pchip" data-act="who" data-id="${esc(p.id)}" aria-pressed="${UI.who===p.id}" title="${esc(seenTxt(p.id))}">${avOn(p,'lg')}<span><b>${esc(p.name)}${p.id===me?' (я)':''}</b><small>${esc(p.role)}</small></span><span class="n" title="Открытых задач">${k}</span></button>`}).join('')}
 function renderChips(){const chs=[['*','Все каналы',null],...S.channels.map(c=>[c.id,c.name,c.color]),['','Общее','#9aa3b2']];
 const hot=S.tasks.filter(isHot).length;
-$('#chips').innerHTML=`<button class="chip hotc" data-act="hot" aria-pressed="${UI.hot}">Горят сроки: ${hot}</button>`+chs.map(([id,n,c])=>`<button class="chip" data-act="ch" data-id="${esc(id)}" aria-pressed="${UI.ch===id}">${c?`<i class="dot" style="--c:${col(c)}"></i>`:''}${esc(n)}</button>`).join('')}
+const nbl=S.tasks.filter(t=>t.blocked&&t.status!=='done').length;
+$('#chips').innerHTML=`<button class="chip hotc" data-act="hot" aria-pressed="${UI.hot}">Горят сроки: ${hot}</button>`+(nbl||UI.blk?`<button class="chip blkc" data-act="blk" aria-pressed="${!!UI.blk}">Заблокировано: ${nbl}</button>`:'')+chs.map(([id,n,c])=>`<button class="chip" data-act="ch" data-id="${esc(id)}" aria-pressed="${UI.ch===id}">${c?`<i class="dot" style="--c:${col(c)}"></i>`:''}${esc(n)}</button>`).join('')}
 function renderTeam(){
 const flow=`<section class="flow"><h2>Как ролик проходит через команду</h2><p class="sub">У каждого этапа есть ответственный. Договоритесь иначе — поменяйте здесь.</p><div class="steps">${S.flow.map((f,i)=>`<div class="step"><div class="sh">${av(P(f.who),'lg')}<span>${esc(f.step)}</span></div><select class="inp" data-flow="${i}" aria-label="Ответственный: ${esc(f.step)}">${S.people.map(p=>`<option value="${esc(p.id)}"${p.id===f.who?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`).join('')}</div></section>`;
 const cards=S.people.map(p=>{const mine=S.tasks.filter(t=>has(t,p.id)),cnt=COLS.map(([k])=>mine.filter(t=>stOf(t)===k).length),tot=mine.length||1,open=mine.filter(t=>t.status!=='done').sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
@@ -787,7 +839,10 @@ ${id?`<section class="cbox${unread(t).length?' has-new':''}"><h3>${CBUB} Ком�
 <label>Приоритет<select class="inp" id="f-pr">${opt([[3,'Высокий'],[2,'Средний'],[1,'Низкий']],t.prio)}</select></label>
 <label>Дедлайн<input class="inp" type="date" id="f-due" value="${esc(t.due)}"></label>
 <label>Время<input class="inp" type="time" id="f-time" value="${esc(t.dueTime||'')}"></label>
-<label class="span2">Начать после задачи<select class="inp" id="f-after">${opt([['','Можно начинать сразу'],...S.tasks.filter(x=>x.id!==t.id).sort((a,b)=>a.title.localeCompare(b.title)).map(x=>[x.id,x.title])],t.after||'')}</select></label></div>
+<label class="span2">Начать после задачи<select class="inp" id="f-after">${opt([['','Можно начинать сразу'],...S.tasks.filter(x=>x.id!==t.id).sort((a,b)=>a.title.localeCompare(b.title)).map(x=>[x.id,x.title])],t.after||'')}</select></label>
+<label class="span2">Следующий шаг<input class="inp" id="f-next" value="${esc(t.next||'')}" placeholder="Что конкретно сделать дальше"></label>
+<label class="chk2"><input type="checkbox" id="f-blk"${t.blocked?' checked':''}> Заблокировано</label>
+<label class="span3b">Что мешает или кого ждём<input class="inp" id="f-blkw" value="${esc(t.blockedWhy||'')}" placeholder="Например: ждём доступ к каналу от Said"></label></div>
 <div class="presets" role="group" aria-label="Быстрый дедлайн"><span class="sub">Срок:</span>${[[0,'Сегодня'],[1,'Завтра'],[3,'Через 3 дня'],[7,'Через неделю'],[14,'Через 2 недели'],['','Без срока']].map(([d,n])=>`<button type="button" class="chip" data-act="due" data-d="${d}">${n}</button>`).join('')}</div>
 ${id?`<p class="sub">Создал(а) ${esc(P(t.by)?P(t.by).name:'—')}, ${fd(t.created)}</p>`:''}
 <div class="acts"><button class="btn primary" type="submit">${id?'Сохранить':'Создать задачу'}</button><button class="btn" type="button" data-act="close">Отмена</button>${id?'<button class="btn danger sp" type="button" data-act="del">Удалить</button>':''}</div></form>`);if(id){markSeen(id);setTimeout(()=>{renderAlert();if(UI.view==='board')renderBoard()},0)}}
@@ -805,7 +860,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 document.addEventListener('click',async e=>{
 if(e.target.id==='modal'){if(me)close();return}
 const b=e.target.closest('[data-act]');
-if(!b){const c=e.target.closest('.card');if(c)openTask(c.dataset.id);return}
+if(!b){const vc=e.target.closest('.vcard');if(vc){openScript(vc.dataset.vid);return}const c=e.target.closest('.card');if(c)openTask(c.dataset.id);return}
 const a=b.dataset.act,id=b.dataset.id;
 if(a==='view'){UI.view=b.dataset.view;saveUI();render()}
 else if(a==='who'){UI.who=UI.who===id?'':id;saveUI();render()}
@@ -828,7 +883,10 @@ else if(a==='gcopy'){const t=buildPrompt(GEN());$('#g-out').value=t;(navigator.c
 else if(a==='gopen'){window.open('https://claude.ai/new?q='+encodeURIComponent(buildPrompt(GEN())),'_blank','noopener')}
 else if(a==='gapp'){location.href='claude://claude.ai/new?q='+encodeURIComponent(buildPrompt(GEN()))}
 else if(a==='gsave'){const g=GEN();assetForm('script',null,{ch:g.ch,rubric:g.rubric,topic:g.topic,title:g.topic})}
-else if(a==='sview'){const x=AS.find(x=>x.id===id);if(!x)return;modal(`<div class="wrap"><div class="mh"><h2>${esc(x.title)}</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div><div class="srow">${chTag(x.ch)}${x.rubric?`<span class="sub">${esc(x.rubric)}</span>`:''}${x.topic?`<span class="sub">Тема: ${esc(x.topic)}</span>`:''}</div><pre class="stextv">${esc(x.text||'Текст пока не вставлен')}</pre><div class="acts"><button class="btn primary" data-act="scopy" data-id="${esc(x.id)}">Скопировать текст</button><button class="btn" data-act="aedit" data-id="${esc(x.id)}">Изменить</button></div></div>`)}
+else if(a==='sview')openScript(id);
+else if(a==='vnew')assetForm('script',null,{stage:b.dataset.st});
+else if(a==='backup')downloadBackup();
+else if(a==='blk'){UI.blk=!UI.blk;saveUI();render()}
 else if(a==='scopy'){const x=AS.find(x=>x.id===id);if(x&&navigator.clipboard)navigator.clipboard.writeText(x.text||'').then(()=>toast('Текст скопирован')).catch(()=>toast('Не удалось скопировать'))}
 else if(a==='stask'){const x=AS.find(x=>x.id===id);if(!x)return;const nid=uid();change(s=>{s.tasks.push({id:nid,title:'Видео: '+x.title,desc:'Сценарий лежит в Assets → Сценарии: «'+x.title+'».'+(x.rubric?' Рубрика: '+x.rubric+'.':''),who:[],ch:x.ch||'',type:'Монтаж',prio:2,due:'',dueTime:'',after:'',status:defSt(),comments:[],created:TODAY,by:me||'',order:maxOrderIn(s,'todo',nid)+1})},'Задача создана на доске в колонке «К работе»')}
 else if(a==='asub'){UI.asub=id;saveUI();render()}
@@ -845,7 +903,7 @@ else if(a==='aplay'){const x=AS.find(x=>x.id===id);if(!x)return;const pl=$('#pla
  assetBlobURL(x).then(u=>{AUDIO[id]=u;pl.innerHTML='';const t=document.createElement('b');t.textContent=x.title;const au=document.createElement('audio');au.controls=true;au.autoplay=true;au.src=u;const c=document.createElement('button');c.className='x';c.textContent='×';c.setAttribute('aria-label','Закрыть плеер');c.dataset.act='aplay';c.dataset.id=id;pl.append(t,au,c);pl.hidden=false;render()}).catch(()=>toast('Не удалось загрузить трек'))}
 else if(a==='adl'){const x=AS.find(x=>x.id===id);if(!x)return;toast('Готовлю файл…');assetBlobURL(x).then(u=>{const l=document.createElement('a');l.href=u;l.download=x.fileName||(x.title+'.mp3');document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}).catch(()=>toast('Не удалось скачать'))}
 else if(a==='wp'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}
-else if(a==='wpall'){const bs=[...document.querySelectorAll('#f-who .wp[data-id]')],all=bs.every(x=>x.getAttribute('aria-pressed')==='true');bs.forEach(x=>x.setAttribute('aria-pressed',!all))}
+else if(a==='wpall'){const bs=[...b.closest('.whopick').querySelectorAll('.wp[data-id]')],all=bs.every(x=>x.getAttribute('aria-pressed')==='true');bs.forEach(x=>x.setAttribute('aria-pressed',!all))}
 else if(a==='due'){const d=b.dataset.d;$('#f-due').value=d===''?'':addDays(+d);if(d==='')$('#f-time').value=''}
 else if(a==='close')close();
 else if(a==='me')pickMe();
@@ -874,7 +932,7 @@ else if(a==='del'){if(!canEdit())return;if(!b.dataset.sure){b.dataset.sure='1';b
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='tf')return;e.preventDefault();if(!canEdit())return;
 const id=e.target.dataset.id;if(!g('f-title').trim()){$('#f-title').focus();toast('Впишите название задачи');return}
-const v={title:g('f-title').trim(),desc:g('f-desc').trim(),who:[...document.querySelectorAll('#f-who .wp[aria-pressed=true]')].map(x=>x.dataset.id),ch:g('f-ch'),type:g('f-type'),status:g('f-st'),prio:Number(g('f-pr')),due:g('f-due'),dueTime:g('f-time')||'',after:g('f-after')||''},nid=id||uid(),by=me||'';
+const v={title:g('f-title').trim(),desc:g('f-desc').trim(),who:[...document.querySelectorAll('#f-who .wp[aria-pressed=true]')].map(x=>x.dataset.id),ch:g('f-ch'),type:g('f-type'),status:g('f-st'),prio:Number(g('f-pr')),due:g('f-due'),dueTime:g('f-time')||'',after:g('f-after')||'',next:(g('f-next')||'').trim(),blocked:!!($('#f-blk')||{}).checked,blockedWhy:($('#f-blk')||{}).checked?(g('f-blkw')||'').trim():''},nid=id||uid(),by=me||'';
 close();change(x=>{let t=x.tasks.find(t=>t.id===nid);const isNew=!t;if(!t){t={id:nid,comments:[],created:TODAY,by,order:0};x.tasks.push(t)}const ps=t.status;Object.assign(t,v);if(isNew||ps!==t.status)t.order=maxOrderIn(x,t.status,nid)+1},id?'Задача сохранена':'Задача создана')});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset,v=el.value;
 if(d.role)change(x=>{const p=x.people.find(p=>p.id===d.role);if(p)p.role=v.trim()},'Роль сохранена');
