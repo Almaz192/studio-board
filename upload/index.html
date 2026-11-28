@@ -220,7 +220,7 @@ const FIREBASE_CONFIG = {
   appId: "1:197367362452:web:4c07e31b48ef046b089581"
 };
 {
-const SCOPES='https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly';
+const SCOPES='https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly openid email';
 const YT='https://www.googleapis.com/youtube/v3',UP='https://www.googleapis.com/upload/youtube/v3';
 const CHUNK=32*1024*1024;
 const LANGS=[['','Не указан'],['en','Английский'],['ru','Русский'],['ky','Кыргызский'],['kk','Казахский'],['uz','Узбекский'],['es','Испанский'],['pt','Португальский'],['de','Немецкий'],['fr','Французский'],['tr','Турецкий'],['ar','Арабский'],['hi','Хинди'],['id','Индонезийский'],['ja','Японский'],['ko','Корейский'],['zh-Hans','Китайский']];
@@ -233,11 +233,12 @@ const fsize=n=>n>1073741824?(n/1073741824).toFixed(2)+' ГБ':n>1048576?(n/10485
 const fdur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const bytes=s=>new TextEncoder().encode(s).length;
 const me=st('studio-me')||'';
-let db=null,CH=[],LOG=[],SEL=st('up-sel')||'',TOK=st('up-tok',undefined,true)||{},VID=null,VMETA=null,TH=null,HASH=[],TAGS=[],BUSY=false,CATS=FALLBACK_CATS,LOCS=[];
+let db=null,CH=[],LOG=[],SEL=st('up-sel')||'',TOK=st('up-tok')||st('up-tok',undefined,true)||{},HINT=st('up-hint')||{},VID=null,VMETA=null,TH=null,HASH=[],TAGS=[],BUSY=false,CATS=FALLBACK_CATS,LOCS=[];
 const opt=(arr,v)=>arr.map(([k,n])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(n)}</option>`).join('');
 const chOf=id=>CH.find(c=>c.ytId===id);
 const tokOk=id=>TOK[id]&&TOK[id].exp>Date.now();
-const saveTok=()=>st('up-tok',TOK,true);
+const saveTok=()=>{st('up-tok',TOK);st('up-hint',HINT)};
+const canRenew=id=>!!HINT[id];
 
 /* ---- база (каналы, настройки, журнал) ---- */
 function startDb(){try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){console.error(e);return}
@@ -247,24 +248,27 @@ function startDb(){try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.fires
 async function api(method,url,body,token,extra){const h=Object.assign({Authorization:'Bearer '+token},extra||{});if(body&&!(body instanceof Blob))h['Content-Type']='application/json';
  const r=await fetch(url,{method,headers:h,body:body?(body instanceof Blob?body:JSON.stringify(body)):undefined});let j=null;try{j=await r.json()}catch(e){}
  if(!r.ok){const msg=(j&&j.error&&(j.error.message||(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)))||('Ошибка '+r.status);const err=new Error(msg);err.status=r.status;err.reason=j&&j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason;throw err}return j}
-function connect(expect){if(!GOOGLE_CLIENT_ID){toast('Сначала нужен Client ID из Google Cloud (инструкция в чате)');return}
+function connect(expect,silent,done){if(!GOOGLE_CLIENT_ID){toast('Сначала нужен Client ID из Google Cloud (инструкция в чате)');return}
  if(!(window.google&&google.accounts&&google.accounts.oauth2)){toast('Окно Google ещё загружается, попробуйте через секунду');return}
- const tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SCOPES,prompt:'select_account',callback:async r=>{
-  if(!r||r.error||!r.access_token){toast('Вход отменён');return}
-  if(!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/youtube.upload')){toast('Нужно разрешить загрузку видео: отметьте все галочки в окне Google');return}
+ const tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SCOPES,prompt:silent&&HINT[expect]?'':'select_account',error_callback:()=>{if(done)done(false)},callback:async r=>{
+  if(!r||r.error||!r.access_token){toast('Вход отменён');if(done)done(false);return}
+  if(!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/youtube.upload')){toast('Нужно разрешить загрузку видео: отметьте все галочки в окне Google');if(done)done(false);return}
   try{const j=await api('GET',YT+'/channels?part=snippet&mine=true',null,r.access_token);const c=j.items&&j.items[0];
-   if(!c){toast('У выбранного аккаунта нет YouTube-канала. В окне Google выберите сам канал');return}
-   TOK[c.id]={t:r.access_token,exp:Date.now()+((+r.expires_in||3600)-120)*1000};saveTok();
+   if(!c){toast('У выбранного аккаунта нет YouTube-канала. В окне Google выберите сам канал');if(done)done(false);return}
+   TOK[c.id]={t:r.access_token,exp:Date.now()+((+r.expires_in||3600)-120)*1000};
+   try{const u=await api('GET','https://openidconnect.googleapis.com/v1/userinfo',null,r.access_token);if(u&&(u.email||u.sub))HINT[c.id]=u.email||u.sub}catch(e){}
+   saveTok();if(silent&&expect===c.id){renderChans();validate();if(done)done(true);return}
    const sn=c.snippet||{},th=(sn.thumbnails&&(sn.thumbnails.medium||sn.thumbnails.default)||{}).url||'';
    await db.collection('tasks').doc('yt_'+c.id).set({kind:'ytchannel',status:'asset',title:sn.title||'Канал',ytId:c.id,handle:sn.customUrl||'',thumb:/^https:\/\//.test(th)?th:'',lastBy:me,at:Date.now()},{merge:true});
    if(expect&&expect!==c.id)toast('Вы вошли в другой канал: '+(sn.title||''));else toast('Канал «'+(sn.title||'')+'» подключён');
-   selectCh(c.id);loadCats()}catch(e){toast('Не удалось получить канал: '+e.message)}}});
- tc.requestAccessToken()}
+   selectCh(c.id);loadCats();if(done)done(expect?expect===c.id:true)}catch(e){toast('Не удалось получить канал: '+e.message);if(done)done(false)}}});
+ tc.requestAccessToken(silent&&HINT[expect]?{prompt:'',login_hint:HINT[expect]}:{})}
+const renew=id=>new Promise(ok=>connect(id,true,ok));
 
 /* ---- каналы ---- */
 function renderChans(){const el=$('#chans');if(!CH.length){el.innerHTML='<div class="empty">Каналов пока нет. Нажмите «Подключить канал» и выберите канал в окне Google.</div>';return}
  el.innerHTML=CH.map(c=>{const ok=tokOk(c.ytId);return `<div class="chan" aria-pressed="${SEL===c.ytId}">${c.thumb?`<img src="${esc(c.thumb)}" alt="">`:`<span class="ava">${esc((c.title||'?')[0])}</span>`}<b>${esc(c.title)}</b>
- <span class="st ${ok?'ok':'off'}">${ok?'Вход выполнен':'Нужно войти'}${c.handle?' · '+esc(c.handle):''}</span>
+ <span class="st ${ok||canRenew(c.ytId)?'ok':'off'}">${ok?'Вход выполнен':canRenew(c.ytId)?'Подключён · продлится сам':'Нужно войти'}${c.handle?' · '+esc(c.handle):''}</span>
  <div class="acts"><button class="btn mini" data-act="pick" data-id="${esc(c.ytId)}">${SEL===c.ytId?'Выбран':'Выбрать'}</button><button class="btn mini" data-act="login" data-id="${esc(c.ytId)}">${ok?'Войти заново':'Войти'}</button><a class="btn mini" href="https://studio.youtube.com/channel/${esc(c.ytId)}" target="_blank" rel="noopener">Studio</a></div></div>`}).join('')}
 let APPLIED='';
 function selectCh(id){SEL=id;st('up-sel',id);const c=chOf(id);renderChans();if(c){$('#forch').textContent='Канал: '+c.title;if(APPLIED!==id){APPLIED=id;applyPreset(c.preset||{})}}updatePreview();validate()}
@@ -314,7 +318,7 @@ function counters(){const t=$('#f-title').value,d=fullDesc(),tl=tagsLen();
  const c3=$('#ct-tags');c3.textContent=tl+'/500';c3.classList.toggle('bad',tl>500);
  const c4=$('#ct-hash');c4.textContent=HASH.length?HASH.length+(HASH.length>15?' — больше 15, YouTube может проигнорировать все':''):'';c4.classList.toggle('bad',HASH.length>15);validate()}
 function problems(){const p=[],t=$('#f-title').value.trim(),d=fullDesc();
- if(!SEL)p.push('выберите канал');else if(!tokOk(SEL))p.push('войдите в канал');if(!VID)p.push('добавьте видео');if(!t)p.push('впишите название');
+ if(!SEL)p.push('выберите канал');else if(!tokOk(SEL)&&!canRenew(SEL))p.push('войдите в канал');if(!VID)p.push('добавьте видео');if(!t)p.push('впишите название');
  if(t.length>100)p.push('название длиннее 100 символов');if(/[<>]/.test(t+d))p.push('уберите символы < и >');if(bytes(d)>5000)p.push('описание длиннее 5000 байт');if(tagsLen()>500)p.push('теги длиннее 500 символов');
  if(val('priv')==='schedule'){const w=$('#f-when').value;if(!w)p.push('выберите время публикации');else if(new Date(w).getTime()<Date.now()+5*60000)p.push('время публикации должно быть в будущем')}return p}
 let DONE=false;
@@ -342,6 +346,7 @@ function putChunk(url,token,blob,start,total,onp){return new Promise((ok,no)=>{c
  x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(start+e.loaded)};x.onload=()=>ok(x);x.onerror=()=>no(new Error('network'));x.ontimeout=()=>no(new Error('timeout'));x.send(blob||null)})}
 const rangeEnd=x=>{const r=x.getResponseHeader('Range');const m=r&&r.match(/bytes=0-(\d+)/);return m?+m[1]+1:0};
 async function upload(){const p=problems();if(p.length){toast('Осталось: '+p.join(', '));return}
+ if(!tokOk(SEL)||(canRenew(SEL)&&TOK[SEL].exp-Date.now()<30*60000)){toast('Продлеваю вход в канал…');const ok=await renew(SEL);if(!ok||!tokOk(SEL)){toast('Не удалось продлить вход: нажмите «Войти» у канала');window.onbeforeunload=null;return}}
  const c=chOf(SEL),tok=TOK[SEL],file=VID,body=buildBody(),parts=Object.keys(body).join(','),short=isShort();
  BUSY=true;$('#go').disabled=true;$('#go').textContent='Загружаю…';
  STEPS=[['1. Подготовка','now'],['2. Загрузка видео','' ],['3. Обработка YouTube',''],['4. Превью',TH?'':'done'],['5. Готово','']];if(!TH)STEPS[3][0]='4. Превью: нет';stepUI(STEPS);bar(0);
@@ -382,7 +387,7 @@ function renderLog(){const el=$('#log');if(!LOG.length){el.innerHTML='<div class
 
 /* ---- события ---- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
- if(a==='connect')connect();else if(a==='login')connect(id);else if(a==='pick'){if(id!==SEL)APPLIED='';selectCh(id);if(!tokOk(id))toast('Чтобы загружать, нажмите «Войти»');else loadCats()}
+ if(a==='connect')connect();else if(a==='login')connect(id);else if(a==='pick'){if(id!==SEL)APPLIED='';selectCh(id);if(!tokOk(id)&&!canRenew(id))toast('Чтобы загружать, нажмите «Войти»');else if(tokOk(id))loadCats()}
  else if(a==='rmh'){HASH.splice(+b.dataset.i,1);drawChips()}else if(a==='rmt'){TAGS.splice(+b.dataset.i,1);drawChips()}
  else if(a==='addloc'){LOCS.push({lang:$('#f-lang').value==='en'?'ru':'en',title:'',desc:''});drawLocs()}else if(a==='rmloc'){LOCS.splice(+b.dataset.i,1);drawLocs()}
  else if(a==='savepreset'){if(!SEL){toast('Сначала выберите канал');return}db.collection('tasks').doc('yt_'+SEL).set({preset:collectPreset()},{merge:true}).then(()=>toast('Настройки канала сохранены для всей команды')).catch(()=>toast('Не удалось сохранить'))}
