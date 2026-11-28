@@ -287,6 +287,39 @@ textarea.stext{min-height:280px}
 .cbox .cmi{background:var(--card)}
 .cmi.new{box-shadow:inset 0 0 0 1.5px #2357ff;background:color-mix(in srgb,#2357ff 10%,var(--card))}
 .cmi .nw{margin-left:auto}
+.hguide{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 16px}
+.hguide>summary{cursor:pointer;list-style:none;padding:14px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.hguide>summary::-webkit-details-marker{display:none}
+.hguide>summary::before{content:'▸';font-weight:800;color:var(--mute)}
+.hguide[open]>summary::before{content:'▾'}
+.hgt{font-size:20px;font-weight:800}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.hf{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;background:var(--col);border-radius:12px;padding:12px}
+.hn{width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800}
+.hf b{display:block;font-size:15px}
+.hf p{margin:2px 0 0;font-size:14px}
+.hf .ex{color:var(--mute);font-style:italic}
+.hcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;padding:14px 0 16px}
+.hguide h4{margin:0 0 8px;font-size:16px}
+.hl{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.hch{display:grid;gap:8px}
+.hcc{background:var(--col);border-radius:12px;padding:10px 12px;font-size:14px}
+.hcc p{margin:4px 0 0}
+.cgrid2{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.anal{border-top:1px solid var(--line);padding-top:8px}
+.anal>summary{cursor:pointer;font-weight:800;font-size:15px;color:var(--focus);display:flex;align-items:center;gap:8px;min-height:36px}
+.anal .meth{font-size:14px!important;margin:6px 0 10px!important}
+.vids{display:grid;gap:8px}
+.vid{background:var(--col);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+.vh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.vh a,.vh b{font-weight:700;font-size:14px;color:var(--ink);text-decoration:none}
+.vh a:hover{text-decoration:underline}
+.vv{font-size:13px;font-weight:800;color:var(--red);white-space:nowrap}
+.vid blockquote{margin:0;padding:6px 10px;border-radius:8px;background:var(--card);font-size:14px;font-style:italic}
+.vid p{margin:0!important;font-size:13px!important;color:var(--mute)}
+.anal h5{margin:10px 0 4px;font-size:14px}
+.anal ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:3px}
+.anal .take li::marker{color:var(--red)}
 .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-4px}
 .hotc[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .chrow .chniche{grid-column:1/-1;min-height:64px}
@@ -525,9 +558,9 @@ function renderAssets(){const sub=ASUBS.some(s=>s[0]===UI.asub)?UI.asub:'scripts
  else if(sub==='scripts')body=scriptsBody();
  else if(sub==='comp'){let L=aFiltered('competitor');if(UI.cprio)L=L.filter(a=>a.prio);if(UI.cfmt)L=L.filter(a=>a.format===UI.cfmt||a.format==='both');L.sort((x,y)=>(y.prio?1:0)-(x.prio?1:0));
   const fl=`<div class="chipsrow cfl"><button class="chip" data-act="cprio" aria-pressed="${!!UI.cprio}"><span class="mini">${STAR}</span>Приоритетные</button><button class="chip" data-act="cfmt" data-id="shorts" aria-pressed="${UI.cfmt==='shorts'}">SHORTS</button><button class="chip" data-act="cfmt" data-id="long" aria-pressed="${UI.cfmt==='long'}">LONG</button></div>`;
-  body=fl+(L.length?`<div class="agrid">${L.map(a=>{const link=a.chUrl&&/^https:\/\//.test(a.chUrl)?a.chUrl:(a.url&&/^https:\/\//i.test(a.url)?a.url:'');return `<article class="acard comp${a.prio?' prio':''}"><div class="chead">${cav(a)}<div class="ct"><b>${esc(a.title)}</b>${a.subs?`<span class="sub">${esc(a.subs)} подписчиков</span>`:''}</div><button class="star" data-act="aprio" data-id="${esc(a.id)}" aria-pressed="${!!a.prio}" aria-label="Приоритетный канал" title="${a.prio?'Убрать из приоритетных':'Сделать приоритетным'}">${STAR}</button></div>
+  body=guideHtml()+fl+(L.length?`<div class="agrid cgrid2">${L.map(a=>{const link=a.chUrl&&/^https:\/\//.test(a.chUrl)?a.chUrl:(a.url&&/^https:\/\//i.test(a.url)?a.url:'');return `<article class="acard comp${a.prio?' prio':''}"><div class="chead">${cav(a)}<div class="ct"><b>${esc(a.title)}</b>${a.subs?`<span class="sub">${esc(a.subs)} подписчиков</span>`:''}</div><button class="star" data-act="aprio" data-id="${esc(a.id)}" aria-pressed="${!!a.prio}" aria-label="Приоритетный канал" title="${a.prio?'Убрать из приоритетных':'Сделать приоритетным'}">${STAR}</button></div>
   <div class="badges">${fmtBadge(a.format)}${a.prio?'<span class="pbadge">Приоритет</span>':''}</div>
-  ${a.niche?`<p><span class="k">Ниша</span>${esc(a.niche)}</p>`:''}${a.style?`<p><span class="k">Стиль</span>${esc(a.style)}</p>`:''}${a.note?`<p><span class="k">Что взять</span>${esc(a.note)}</p>`:''}${aMeta(a,link?`<a class="pill yt" href="${esc(link)}" target="_blank" rel="noopener">Открыть канал</a>`:'')}</article>`}).join('')}</div>`:'<div class="empty">'+(UI.cprio||UI.cfmt?'По этим фильтрам каналов нет.':'Пока пусто. Добавьте первого конкурента: вставьте ссылку на канал, аватарка подтянется сама.')+'</div>')}
+  ${a.niche?`<p><span class="k">Ниша</span>${esc(a.niche)}</p>`:''}${a.style?`<p><span class="k">Стиль</span>${esc(a.style)}</p>`:''}${a.note?`<p><span class="k">Что взять</span>${esc(a.note)}</p>`:''}${analHtml(a)}${aMeta(a,link?`<a class="pill yt" href="${esc(link)}" target="_blank" rel="noopener">Открыть канал</a>`:'')}</article>`}).join('')}</div>`:'<div class="empty">'+(UI.cprio||UI.cfmt?'По этим фильтрам каналов нет.':'Пока пусто. Добавьте первого конкурента: вставьте ссылку на канал, аватарка подтянется сама.')+'</div>')}
  else if(sub==='inspo'){const L=aFiltered('inspo');body=`<p class="sub">Вставьте картинку или ссылку прямо на этой странице через Ctrl+V (на Mac Cmd+V) или перетащите файл сюда.</p>`+(L.length?`<div class="igrid">${L.map(a=>`<article class="icard">${okImg(a.thumb)?`<button class="ithumb" data-act="aview" data-id="${esc(a.id)}" aria-label="Открыть картинку"><img src="${a.thumb}" alt="${esc(a.title||'картинка')}" loading="lazy"></button>`:''}
   <div class="ibody">${a.title?`<b>${esc(a.title)}</b>`:''}${aLink(a)}${a.note?`<p>${esc(a.note)}</p>`:''}${aMeta(a)}</div></article>`).join('')}</div>`:'<div class="empty">Пока пусто. Вставьте сюда картинку или ссылку.</div>')}
  else{const L=aFiltered('music');body=`<p class="sub">Треки для монтажа: слушайте прямо здесь и скачивайте для CapCut или Premiere. Файл до 15 МБ, можно и просто ссылкой.</p>`+(L.length?`<div class="mlist">${L.map(a=>`<article class="mrow">${a.fileId?`<button class="play" data-act="aplay" data-id="${esc(a.id)}" aria-label="Слушать">${AUDIO[a.id]?'■':'▶'}</button>`:'<span class="play off">♪</span>'}
@@ -599,6 +632,7 @@ function buildPrompt(g){const c=C(g.ch)||{name:'',niche:''},fm=(FORMATS.find(f=>
  return [`Ты сценарист YouTube-канала «${c.name}».`,c.niche?`О канале: ${c.niche}`:'',g.rubric?`Рубрика: ${g.rubric}`:'',
  `Тема: ${g.topic||'предложи 5 сильных тем для этой рубрики, выбери лучшую и напиши сценарий для неё'}`,`Формат: ${fm}`,`Язык ролика: ${lang}`,`Подача: ${tone}`,g.extra?`Пожелания: ${g.extra}`:'','',
  'Сделай по порядку:','1. Три варианта хука на первые 2–3 секунды.','2. Сценарий с таймкодами: текст озвучки и что в это время на экране.','3. Список кадров с промптами для генерации картинок, промпты на английском, в едином стиле канала.','4. Крупные надписи на экране.','5. Пять вариантов названия.','6. Описание для YouTube и 5–10 хэштегов.','7. Идея превью: что на картинке и текст в 2–4 слова.','',
+ ...(()=>{const gd=GUIDE();if(!gd||!gd.formulas)return[];const tip=(gd.channels||[]).find(c=>c.ch===g.ch);return['','Хук строй по одной из проверенных формул (подбери лучшую под тему и скажи, какую выбрал):',...gd.formulas.map(f=>`— ${f.name}: ${f.how} Пример: ${f.ex}`),'Удержание: '+(gd.retention||[]).slice(0,5).join('; ')+'.',tip?'Совет для этого канала: '+tip.tip:'']})(),'',
  'Факты проверяй. Если в чём-то не уверен, отметь это прямо в сценарии.',health?'Это тема о здоровье: без диагнозов и дозировок, в конце короткий совет обратиться к врачу, если симптом повторяется.':''].filter((l,i,a)=>l!==''||a[i-1]!=='').join('\n').trim()}
 function genPanel(){const g=GEN(),rs=rubricsOf(g.ch);
  return `<section class="gen"><h3>Генератор сценария</h3><p class="sub">Выберите канал и рубрику, впишите тему. Сайт соберёт подробный запрос, его останется отправить в Claude. Готовый сценарий сохраните в библиотеку ниже.</p>
@@ -673,6 +707,23 @@ function checkNewComments(){const keys=new Set();S.tasks.forEach(t=>(t.comments|
  if(KNOWNC&&me){S.tasks.forEach(t=>(t.comments||[]).forEach(c=>{if(!KNOWNC.has(t.id+'|'+c.at)&&c.by!==me){const p=P(c.by);toast(`${p?p.name:'Кто-то'} прокомментировал(а) «${short(t.title)}»`);
   if('Notification' in window&&Notification.permission==='granted'&&document.hidden&&has(t,me)){try{new Notification('Новый комментарий: '+t.title,{body:(p?p.name+': ':'')+c.text})}catch(e){}}}}))}
  KNOWNC=keys}
+
+/* ---- разборы конкурентов и шпаргалка по хукам ---- */
+const GUIDE=()=>AS.find(a=>a.kind==='hookguide');
+const vidOk=id=>/^[\w-]{6,20}$/.test(id||'');
+function guideHtml(){const gd=GUIDE();if(!gd||!gd.formulas)return'';
+ return `<details class="hguide"${UI.hgClosed?'':' open'} id="hguide"><summary><span class="hgt">${esc(gd.title||'Шпаргалка по хукам')}</span><span class="sub">${esc(gd.source||'')}</span></summary>
+ <div class="hgrid">${gd.formulas.map((f,i)=>`<div class="hf"><span class="hn">${i+1}</span><div><b>${esc(f.name)}</b><p>${esc(f.how)}</p><p class="ex">${esc(f.ex)}</p></div></div>`).join('')}</div>
+ <div class="hcols"><div><h4>Как удерживают зрителя</h4><ul class="hl">${(gd.retention||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
+ <div><h4>Что взять нашим каналам</h4><div class="hch">${(gd.channels||[]).map(c=>`<div class="hcc">${chTag(c.ch)}<p>${esc(c.tip)}</p></div>`).join('')}</div></div></div></details>`}
+function analHtml(a){const x=a.analysis;if(!x||!x.top)return'';const n=x.top.length;
+ return `<details class="anal"><summary>Разбор: метод и хуки <span class="cnt">${n} ${plural(n,['ролик','ролика','роликов'])}</span></summary>
+ <p class="meth">${esc(x.method||'')}</p>
+ <div class="vids">${x.top.map(v=>`<div class="vid"><div class="vh">${vidOk(v.id)?`<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${esc(v.title)}</a>`:`<b>${esc(v.title)}</b>`}<span class="vv">${esc(v.views||'')}</span></div><blockquote>${esc(v.hook||'')}</blockquote><p>${esc(v.why||'')}</p></div>`).join('')}</div>
+ ${(x.retention||[]).length?`<h5>Как удерживают</h5><ul>${x.retention.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
+ ${(x.take||[]).length?`<h5>Что взять нам</h5><ul class="take">${x.take.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
+ ${a.analyzedAt?`<p class="sub">Разбор от ${esc(fd(ymd(new Date(a.analyzedAt))))}</p>`:''}</details>`}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='hguide'){UI.hgClosed=!e.target.open;saveUI()}},true);
 
 /* ---- отрисовка ---- */
 function match(t){const q=UI.q.trim().toLowerCase();return(!UI.hot||isHot(t))&&(!UI.who||has(t,UI.who))&&(UI.ch==='*'||t.ch===UI.ch)&&(!q||(t.title+' '+(t.desc||'')).toLowerCase().includes(q))}
