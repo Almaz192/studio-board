@@ -305,7 +305,7 @@ textarea.stext{min-height:280px}
 .hch{display:grid;gap:8px}
 .hcc{background:var(--col);border-radius:12px;padding:10px 12px;font-size:14px}
 .hcc p{margin:4px 0 0}
-.cgrid2{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.cgrid2{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));align-items:start}
 .anal{border-top:1px solid var(--line);padding-top:8px}
 .anal>summary{cursor:pointer;font-weight:800;font-size:15px;color:var(--focus);display:flex;align-items:center;gap:8px;min-height:36px}
 .anal .meth{font-size:14px!important;margin:6px 0 10px!important}
@@ -320,6 +320,19 @@ textarea.stext{min-height:280px}
 .anal h5{margin:10px 0 4px;font-size:14px}
 .anal ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:3px}
 .anal .take li::marker{color:var(--red)}
+.libh.first{margin-top:0}
+.gen{margin-top:6px}
+.hguide{margin-top:6px}
+.arule{background:color-mix(in srgb,var(--red) 10%,var(--col));border-radius:12px;padding:10px 12px;margin-top:6px}
+.arule b{display:block;font-size:15px;line-height:1.4}
+.beats{margin:4px 0 0;padding-left:22px;display:grid;gap:3px;font-size:14px}
+.beats li::marker{font-weight:800;color:var(--red)}
+.vt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px}
+.trick{font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.arrow{color:var(--mute)}
+.fit{margin:2px 0 0!important;font-size:14px!important;font-weight:600}
+.anal{display:grid;gap:10px}
+.anal .k{margin-bottom:2px}
 .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-4px}
 .hotc[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .chrow .chniche{grid-column:1/-1;min-height:64px}
@@ -558,7 +571,7 @@ function renderAssets(){const sub=ASUBS.some(s=>s[0]===UI.asub)?UI.asub:'scripts
  else if(sub==='scripts')body=scriptsBody();
  else if(sub==='comp'){let L=aFiltered('competitor');if(UI.cprio)L=L.filter(a=>a.prio);if(UI.cfmt)L=L.filter(a=>a.format===UI.cfmt||a.format==='both');L.sort((x,y)=>(y.prio?1:0)-(x.prio?1:0));
   const fl=`<div class="chipsrow cfl"><button class="chip" data-act="cprio" aria-pressed="${!!UI.cprio}"><span class="mini">${STAR}</span>Приоритетные</button><button class="chip" data-act="cfmt" data-id="shorts" aria-pressed="${UI.cfmt==='shorts'}">SHORTS</button><button class="chip" data-act="cfmt" data-id="long" aria-pressed="${UI.cfmt==='long'}">LONG</button></div>`;
-  body=guideHtml()+fl+(L.length?`<div class="agrid cgrid2">${L.map(a=>{const link=a.chUrl&&/^https:\/\//.test(a.chUrl)?a.chUrl:(a.url&&/^https:\/\//i.test(a.url)?a.url:'');return `<article class="acard comp${a.prio?' prio':''}"><div class="chead">${cav(a)}<div class="ct"><b>${esc(a.title)}</b>${a.subs?`<span class="sub">${esc(a.subs)} подписчиков</span>`:''}</div><button class="star" data-act="aprio" data-id="${esc(a.id)}" aria-pressed="${!!a.prio}" aria-label="Приоритетный канал" title="${a.prio?'Убрать из приоритетных':'Сделать приоритетным'}">${STAR}</button></div>
+  body=fl+(L.length?`<div class="agrid cgrid2">${L.map(a=>{const link=a.chUrl&&/^https:\/\//.test(a.chUrl)?a.chUrl:(a.url&&/^https:\/\//i.test(a.url)?a.url:'');return `<article class="acard comp${a.prio?' prio':''}"><div class="chead">${cav(a)}<div class="ct"><b>${esc(a.title)}</b>${a.subs?`<span class="sub">${esc(a.subs)} подписчиков</span>`:''}</div><button class="star" data-act="aprio" data-id="${esc(a.id)}" aria-pressed="${!!a.prio}" aria-label="Приоритетный канал" title="${a.prio?'Убрать из приоритетных':'Сделать приоритетным'}">${STAR}</button></div>
   <div class="badges">${fmtBadge(a.format)}${a.prio?'<span class="pbadge">Приоритет</span>':''}</div>
   ${a.niche?`<p><span class="k">Ниша</span>${esc(a.niche)}</p>`:''}${a.style?`<p><span class="k">Стиль</span>${esc(a.style)}</p>`:''}${a.note?`<p><span class="k">Что взять</span>${esc(a.note)}</p>`:''}${analHtml(a)}${aMeta(a,link?`<a class="pill yt" href="${esc(link)}" target="_blank" rel="noopener">Открыть канал</a>`:'')}</article>`}).join('')}</div>`:'<div class="empty">'+(UI.cprio||UI.cfmt?'По этим фильтрам каналов нет.':'Пока пусто. Добавьте первого конкурента: вставьте ссылку на канал, аватарка подтянется сама.')+'</div>')}
  else if(sub==='inspo'){const L=aFiltered('inspo');body=`<p class="sub">Вставьте картинку или ссылку прямо на этой странице через Ctrl+V (на Mac Cmd+V) или перетащите файл сюда.</p>`+(L.length?`<div class="igrid">${L.map(a=>`<article class="icard">${okImg(a.thumb)?`<button class="ithumb" data-act="aview" data-id="${esc(a.id)}" aria-label="Открыть картинку"><img src="${a.thumb}" alt="${esc(a.title||'картинка')}" loading="lazy"></button>`:''}
@@ -646,9 +659,9 @@ function genPanel(){const g=GEN(),rs=rubricsOf(g.ch);
  <div class="acts"><button class="btn primary" data-act="gbuild">Собрать запрос</button><button class="btn" data-act="gcopy">Скопировать</button><button class="btn" data-act="gopen">Открыть в Claude</button><button class="btn" data-act="gapp">В приложении Claude</button><button class="btn sp" data-act="gsave">Сохранить сценарий</button></div>
  <textarea class="inp gout" id="g-out" readonly aria-label="Готовый запрос для Claude">${esc(buildPrompt(g))}</textarea></section>`}
 function scriptsBody(){const L=aFiltered('script');
- return genPanel()+`<h3 class="libh">Библиотека сценариев</h3>`+(L.length?`<div class="agrid">${L.map(a=>{const sg=STAGES.find(s=>s[0]===a.stage)||STAGES[0];return `<article class="acard script"><div class="ah"><b>${esc(a.title)}</b></div>
+ return `<h3 class="libh first">Библиотека сценариев</h3>`+(L.length?`<div class="agrid">${L.map(a=>{const sg=STAGES.find(s=>s[0]===a.stage)||STAGES[0];return `<article class="acard script"><div class="ah"><b>${esc(a.title)}</b></div>
  <div class="srow">${chTag(a.ch)}${a.rubric?`<span class="sub">${esc(a.rubric)}</span>`:''}<select class="stage" data-sstage="${esc(a.id)}" aria-label="Статус сценария" style="--c:${sg[2]}">${opt(STAGES.map(s=>[s[0],s[1]]),sg[0])}</select></div>
- ${a.text?`<p class="sprev">${esc(a.text.slice(0,260))}</p>`:''}<div class="acts"><button class="btn" data-act="sview" data-id="${esc(a.id)}">Открыть</button><button class="btn" data-act="stask" data-id="${esc(a.id)}">Создать задачу</button></div>${aMeta(a)}</article>`}).join('')}</div>`:'<div class="empty">Пока нет сценариев. Соберите запрос выше, отправьте в Claude и сохраните результат.</div>')}
+ ${a.text?`<p class="sprev">${esc(a.text.slice(0,260))}</p>`:''}<div class="acts"><button class="btn" data-act="sview" data-id="${esc(a.id)}">Открыть</button><button class="btn" data-act="stask" data-id="${esc(a.id)}">Создать задачу</button></div>${aMeta(a)}</article>`}).join('')}</div>`:'<div class="empty">Пока нет сценариев. Соберите запрос в генераторе ниже, отправьте в Claude и сохраните результат.</div>')+genPanel()+guideHtml()}
 
 document.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.gen){UI.gen=Object.assign(GEN(),{[el.dataset.gen]:el.value});if(el.dataset.gen==='ch')UI.gen.rubric='';saveUI();if(el.dataset.gen==='ch')renderAssets();else $('#g-out').value=buildPrompt(GEN())}
@@ -716,13 +729,12 @@ function guideHtml(){const gd=GUIDE();if(!gd||!gd.formulas)return'';
  <div class="hgrid">${gd.formulas.map((f,i)=>`<div class="hf"><span class="hn">${i+1}</span><div><b>${esc(f.name)}</b><p>${esc(f.how)}</p><p class="ex">${esc(f.ex)}</p></div></div>`).join('')}</div>
  <div class="hcols"><div><h4>Как удерживают зрителя</h4><ul class="hl">${(gd.retention||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>
  <div><h4>Что взять нашим каналам</h4><div class="hch">${(gd.channels||[]).map(c=>`<div class="hcc">${chTag(c.ch)}<p>${esc(c.tip)}</p></div>`).join('')}</div></div></div></details>`}
-function analHtml(a){const x=a.analysis;if(!x||!x.top)return'';const n=x.top.length;
- return `<details class="anal"><summary>Разбор: метод и хуки <span class="cnt">${n} ${plural(n,['ролик','ролика','роликов'])}</span></summary>
- <p class="meth">${esc(x.method||'')}</p>
- <div class="vids">${x.top.map(v=>`<div class="vid"><div class="vh">${vidOk(v.id)?`<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${esc(v.title)}</a>`:`<b>${esc(v.title)}</b>`}<span class="vv">${esc(v.views||'')}</span></div><blockquote>${esc(v.hook||'')}</blockquote><p>${esc(v.why||'')}</p></div>`).join('')}</div>
- ${(x.retention||[]).length?`<h5>Как удерживают</h5><ul>${x.retention.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
- ${(x.take||[]).length?`<h5>Что взять нам</h5><ul class="take">${x.take.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
- ${a.analyzedAt?`<p class="sub">Разбор от ${esc(fd(ymd(new Date(a.analyzedAt))))}</p>`:''}</details>`}
+function analHtml(a){const x=a.analysis;if(!x||!x.formula)return'';
+ return `<details class="anal"><summary>Как они делают хуки и сценарии</summary>
+ <div class="arule"><span class="k">Хук</span><b>${esc(x.hookRule)}</b></div>
+ <div><span class="k">Сценарий по шагам</span><ol class="beats">${x.formula.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+ <div><span class="k">Примеры</span><div class="vids">${(x.videos||[]).map(v=>`<div class="vid"><div class="vh">${vidOk(v.id)?`<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${esc(v.title)}</a>`:`<b>${esc(v.title)}</b>`}<span class="vv">${esc(v.views||'')}</span></div><blockquote>${esc(v.hook||'')}</blockquote><div class="vt"><span class="trick">${esc(v.trick||'')}</span><span class="arrow" aria-hidden="true">→</span><span>${esc(v.payoff||'')}</span></div></div>`).join('')}</div></div>
+ ${x.fit?`<p class="fit">${esc(x.fit)}</p>`:''}</details>`}
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='hguide'){UI.hgClosed=!e.target.open;saveUI()}},true);
 
 /* ---- отрисовка ---- */
