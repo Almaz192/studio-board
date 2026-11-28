@@ -106,6 +106,37 @@ legend{font-weight:800;padding:0 6px;font-size:15px}
 .steps .now{color:var(--ink);font-weight:800}
 .steps .err{color:var(--red);font-weight:800}
 .log{display:grid;gap:8px}
+.dchips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.dchip{flex:none;display:grid;justify-items:center;align-content:center;min-width:64px;min-height:52px;padding:5px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);line-height:1.2}
+.dchip b{font-size:14px}.dchip small{font-size:11px;color:var(--mute)}
+.dchip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--card)}
+.dchip .bz{font-style:normal;font-size:10px;font-weight:800;color:#c86a00}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tchips input{width:auto;min-height:52px}
+.sdinfo{font-size:14px;background:var(--col);border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.sdinfo b{font-weight:800}
+.sched{display:grid;gap:8px}
+.sched .lab2{font-size:13px;color:var(--mute);font-weight:500}
+.calbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.calbar .rng{font-weight:700;margin-inline:4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{border:1px solid var(--line);border-radius:12px;padding:6px;min-height:118px;display:grid;align-content:start;gap:5px;background:var(--bg)}
+.day.today{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.day.past{background:var(--col)}
+.dh{font-size:12px;font-weight:800;color:var(--mute);display:flex;justify-content:space-between;gap:4px}
+.day.today .dh{color:var(--red)}
+.ev{--c:var(--mute);display:grid;gap:1px;text-align:left;border:0;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 13%,var(--card));border-radius:8px;padding:5px 7px;font-size:12px;width:100%;line-height:1.3}
+.ev.plan{--c:#ff8a00}.ev.out{--c:var(--green)}.ev.priv{--c:#8a90a0}
+.ev .et{font-weight:800}.ev .en{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ev .ec{color:var(--mute);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev:hover{background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.free{font-size:11px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:6px 4px;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+dialog#rs{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:18px;width:min(620px,94vw)}
+dialog#rs::backdrop{background:rgb(0 0 0/.45)}
+#rs .rsb{display:grid;gap:12px}
+@media(max-width:820px){.cal{grid-template-columns:minmax(0,1fr)}.day{min-height:0}.day.past:not(.has){display:none}}
 .lrow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
 .lrow img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--col)}
 .lrow b{display:block;overflow-wrap:anywhere}
@@ -169,7 +200,7 @@ legend{font-weight:800;padding:0 6px;font-size:15px}
 <div><span class="lab" style="font-size:13px;color:var(--mute)">Теги (скрытые ключевые слова) <span class="cnt" id="ct-tags">0/500</span></span><div class="chips" id="tagbox"><input id="tagin" placeholder="слово или фраза, Enter"></div></div>
 <fieldset><legend>Доступ и публикация</legend>
 <div class="seg" id="priv"><label><input type="radio" name="priv" value="public" checked>Открытый</label><label><input type="radio" name="priv" value="unlisted">По ссылке</label><label><input type="radio" name="priv" value="private">Ограниченный</label><label><input type="radio" name="priv" value="schedule">Запланировать</label></div>
-<label id="schedbox" hidden>Когда опубликовать (ваше время)<input class="inp" type="datetime-local" id="f-when"></label>
+<div id="schedbox" class="sched" hidden><div id="sd-pick"></div><details><summary class="lab2" style="cursor:pointer">Точная дата и время вручную</summary><input class="inp" type="datetime-local" id="f-when" style="margin-top:6px"></details></div>
 </fieldset>
 <fieldset><legend>Аудитория</legend>
 <div class="seg"><label><input type="radio" name="kids" value="no" checked>Не для детей</label><label><input type="radio" name="kids" value="yes">Для детей</label></div>
@@ -200,6 +231,12 @@ legend{font-weight:800;padding:0 6px;font-size:15px}
 </div></div>
 </section>
 
+<section class="panel" id="plan"><div class="ph"><h2>План публикаций</h2><span class="sub" id="plan-sum"></span></div>
+<div class="calbar" id="calbar"></div>
+<div class="cal" id="cal"></div>
+<div class="legend"><span><i style="background:#ff8a00"></i>Запланировано</span><span><i style="background:var(--green)"></i>Вышло</span><span><i style="background:#8a90a0"></i>Ограниченный доступ / по ссылке</span><span>Время везде ваше. Нажмите на ролик, чтобы перенести его или выпустить сразу.</span></div>
+</section>
+
 <section class="panel"><h2>Последние загрузки</h2><div class="log" id="log"></div></section>
 
 <section class="panel"><h2>Что настраивается только в YouTube Studio</h2>
@@ -217,6 +254,7 @@ legend{font-weight:800;padding:0 6px;font-size:15px}
 </main>
 <div class="sendbar band" id="sendbar"><div class="sendrow"><span class="sum" id="sum">Выберите канал и видео</span><button class="btn primary" id="go" data-act="upload" disabled>Загрузить на YouTube</button></div>
 <div class="prog" id="prog" hidden><i></i></div><div class="steps" id="steps" hidden></div></div>
+<dialog id="rs" aria-labelledby="rs-h"><div class="rsb" id="rs-body"></div></dialog>
 <div id="toast" role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -261,7 +299,7 @@ const canRenew=id=>!!HINT[id];
 
 /* ---- база (каналы, настройки, журнал) ---- */
 function startDb(){try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){console.error(e);return}
- db.collection('tasks').where('status','==','asset').onSnapshot(q=>{const all=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));CH=all.filter(a=>a.kind==='ytchannel').sort((a,b)=>(a.at||0)-(b.at||0));LOG=all.filter(a=>a.kind==='ytupload').sort((a,b)=>(b.at||0)-(a.at||0));renderChans();renderLog();if(SEL&&!chOf(SEL)&&CH.length)SEL='';if(!SEL&&CH.length===1)selectCh(CH[0].ytId);else if(SEL&&chOf(SEL)&&APPLIED!==SEL)selectCh(SEL);else{if(SEL&&chOf(SEL))$('#forch').textContent='Канал: '+chOf(SEL).title;updatePreview();validate()}},e=>console.error(e))}
+ db.collection('tasks').where('status','==','asset').onSnapshot(q=>{const all=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));CH=all.filter(a=>a.kind==='ytchannel').sort((a,b)=>(a.at||0)-(b.at||0));LOG=all.filter(a=>a.kind==='ytupload').sort((a,b)=>(b.at||0)-(a.at||0));renderChans();renderLog();renderPlan();drawPick('f');if($('#rs').open&&RS){const n=LOG.find(x=>x.id===RS.id);if(n)RS=n}clearTimeout(syncPlan.t);syncPlan.t=setTimeout(syncPlan,1500);if(SEL&&!chOf(SEL)&&CH.length)SEL='';if(!SEL&&CH.length===1)selectCh(CH[0].ytId);else if(SEL&&chOf(SEL)&&APPLIED!==SEL)selectCh(SEL);else{if(SEL&&chOf(SEL))$('#forch').textContent='Канал: '+chOf(SEL).title;updatePreview();validate()}},e=>console.error(e))}
 
 /* ---- Google вход ---- */
 async function api(method,url,body,token,extra){const h=Object.assign({Authorization:'Bearer '+token},extra||{});if(body&&!(body instanceof Blob))h['Content-Type']='application/json';
@@ -290,7 +328,7 @@ function renderChans(){const el=$('#chans');if(!CH.length){el.innerHTML='<div cl
  <span class="st ${ok||canRenew(c.ytId)?'ok':'off'}">${ok?'Вход выполнен':canRenew(c.ytId)?'Подключён · продлится сам':'Нужно войти'}${c.handle?' · '+esc(c.handle):''}</span>
  <div class="acts"><button class="btn mini" data-act="pick" data-id="${esc(c.ytId)}">${SEL===c.ytId?'Выбран':'Выбрать'}</button><button class="btn mini" data-act="login" data-id="${esc(c.ytId)}">${ok?'Войти заново':'Войти'}</button><a class="btn mini" href="https://studio.youtube.com/channel/${esc(c.ytId)}" target="_blank" rel="noopener">Studio</a></div></div>`}).join('')}
 let APPLIED='';
-function selectCh(id){const changed=PROF.id!==id;SEL=id;st('up-sel',id);const c=chOf(id);renderChans();if(changed)showProf();if(c){$('#forch').textContent='Канал: '+c.title;if(APPLIED!==id){APPLIED=id;applyPreset(c.preset||{})}}updatePreview();validate()}
+function selectCh(id){const changed=PROF.id!==id;setTimeout(()=>drawPick('f'),0);SEL=id;st('up-sel',id);const c=chOf(id);renderChans();if(changed)showProf();if(c){$('#forch').textContent='Канал: '+c.title;if(APPLIED!==id){APPLIED=id;applyPreset(c.preset||{})}}updatePreview();validate()}
 function collectPreset(){return{privacy:val('priv'),kids:val('kids'),ai:$('#f-ai').checked,cat:$('#f-cat').value,lang:$('#f-lang').value,alang:$('#f-alang').value,lic:$('#f-lic').value,embed:$('#f-embed').checked,stats:$('#f-stats').checked,footer:$('#p-footer').value,hash:HASH.slice(),tags:TAGS.slice()}}
 function applyPreset(p){setVal('priv',p.privacy||'public');setVal('kids',p.kids||'no');$('#f-ai').checked=!!p.ai;if(p.cat)ensureCat(p.cat);$('#f-cat').value=p.cat||'27';$('#f-lang').value=p.lang||'en';$('#f-alang').value=p.alang||p.lang||'en';$('#f-lic').value=p.lic||'youtube';$('#f-embed').checked=p.embed!==false;$('#f-stats').checked=p.stats!==false;$('#p-footer').value=p.footer||'';HASH=(p.hash||[]).slice();TAGS=(p.tags||[]).slice();drawChips();onPriv();counters();updatePreview()}
 const val=n=>{const r=document.querySelector(`input[name=${n}]:checked`);return r?r.value:''};
@@ -343,7 +381,7 @@ function problems(){const p=[],t=$('#f-title').value.trim(),d=fullDesc();
 let DONE=false;
 function validate(){if(BUSY)return;const p=problems();$('#go').disabled=!!p.length;const c=chOf(SEL);if(DONE&&!VID)return;DONE=false;
  $('#sum').textContent=p.length?'Осталось: '+p.join(', '):`${c?c.title+' · ':''}${isShort()?'Shorts · ':''}${({public:'Открытый',unlisted:'По ссылке',private:'Ограниченный',schedule:'По расписанию'})[val('priv')]} · ${val('kids')==='yes'?'для детей':'не для детей'}${$('#f-ai').checked?' · ИИ-контент':''}${TH?' · с превью':''}`}
-function onPriv(){$('#schedbox').hidden=val('priv')!=='schedule';validate()}
+function onPriv(){const on=val('priv')==='schedule';$('#schedbox').hidden=!on;if(on&&!$('#f-when').value)sdAct('sdnext','f');else if(on)drawPick('f');validate()}
 
 /* ---- переводы ---- */
 function drawLocs(){$('#locs').innerHTML=LOCS.map((l,i)=>`<div class="loc"><select class="inp" data-loc="${i}" data-f="lang">${opt(LANGS.filter(x=>x[0]),l.lang)}</select><div style="display:grid;gap:6px"><input class="inp" data-loc="${i}" data-f="title" maxlength="100" placeholder="Название на этом языке" value="${esc(l.title)}"><textarea class="inp" data-loc="${i}" data-f="desc" placeholder="Описание на этом языке">${esc(l.desc)}</textarea></div><button class="btn" type="button" data-act="rmloc" data-i="${i}" aria-label="Убрать перевод">×</button></div>`).join('')}
@@ -394,7 +432,7 @@ async function upload(){const p=problems();if(p.length){toast('Осталось:
   setStep(2,processed?'done':'');
   if(TH){setStep(3,'now');try{await api('POST',UP+'/thumbnails/set?videoId='+id,TH.blob,tok.t,{'Content-Type':TH.blob.type||'image/jpeg'});setStep(3,'done');db.collection('tasks').doc('ytu_'+id).update({thumbDone:true}).catch(()=>{})}
    catch(e){setStep(3,'err');toast(e.status===403?'Превью не поставилось: подтвердите номер телефона канала (YouTube → средний уровень функций)':e.status===429?'YouTube временно ограничил смену превью, поставьте его в Studio':'Превью не поставилось: '+e.message)}}
-  setStep(4,'done');bar(100,true);$('#sum').innerHTML=`Готово: <a href="${link}" target="_blank" rel="noopener">${link}</a> · <a href="https://studio.youtube.com/video/${id}/edit" target="_blank" rel="noopener">открыть в Studio</a>`;toast('Видео загружено');DONE=true;
+  setStep(4,'done');bar(100,true);$('#sum').innerHTML=`Готово: <a href="${link}" target="_blank" rel="noopener">${link}</a> · <a href="https://studio.youtube.com/video/${id}/edit" target="_blank" rel="noopener">открыть в Studio</a>`;toast('Видео загружено');DONE=true;if(body.status.publishAt){const sl=st('up-slot')||{};sl[SEL]=$('#f-when').value.slice(11,16);st('up-slot',sl)}
   VID=null;VMETA=null;TH=null;$('#vdrop').classList.remove('has');$('#tdrop').classList.remove('has');$('#vtxt').textContent='Перетащите следующий файл или нажмите, чтобы выбрать';$('#ttxt').textContent='Перетащите, вставьте Ctrl+V или выберите картинку';$('#vfacts').innerHTML='';$('#f-title').value='';$('#f-desc').value='';LOCS=[];drawLocs();counters();updatePreview()}
  catch(e){const i=STEPS.findIndex(s=>s[1]==='now');if(i>=0)setStep(i,'err');$('#sum').textContent='Ошибка: '+e.message;toast(e.message);if(/Вход истёк/.test(e.message)){delete TOK[SEL];saveTok();renderChans()}}
  finally{BUSY=false;window.onbeforeunload=null;$('#go').textContent='Загрузить на YouTube';validate()}}
@@ -403,6 +441,90 @@ async function upload(){const p=problems();if(p.length){toast('Осталось:
 function renderLog(){const el=$('#log');if(!LOG.length){el.innerHTML='<div class="empty">Здесь появятся загруженные ролики.</div>';return}
  el.innerHTML=LOG.slice(0,30).map(l=>{const id=/^[\w-]{6,20}$/.test(l.ytId||'')?l.ytId:'';const when=l.at?new Date(l.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   return `<div class="lrow">${id?`<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy">`:'<span></span>'}<div><b>${esc(l.title)}</b><span class="sub">${esc(l.chTitle||'')} · ${esc(when)} · ${l.publishAt?'выйдет '+esc(new Date(l.publishAt).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):({public:'открытый',unlisted:'по ссылке',private:'ограниченный'})[l.privacy]||''}${l.short?' · Shorts':''}${l.thumbDone===false?' · без своего превью':''}</span></div>${id?`<a class="btn mini" href="https://studio.youtube.com/video/${id}/edit" target="_blank" rel="noopener">Studio</a>`:''}</div>`}).join('')}
+
+/* ---- планер ---- */
+const p2=n=>String(n).padStart(2,'0');
+const ymdL=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const whenStr=d=>ymdL(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes());
+const fromWhen=w=>{const d=new Date(w);return isNaN(d)?null:d};
+const TIMES=['05:00','06:00','07:00','08:00','12:00','18:00','21:00'];
+const fmtTz=(d,tz)=>new Intl.DateTimeFormat('ru-RU',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit'}).format(d);
+const fmtLoc=d=>d.toLocaleString('ru-RU',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const evDate=l=>new Date(l.publishAt||l.at||0);
+const evState=l=>l.publishAt&&new Date(l.publishAt).getTime()>Date.now()&&l.privacy!=='public'?'plan':(l.publishAt||l.privacy==='public')?'out':'priv';
+const liveLog=()=>LOG.filter(l=>!l.deleted);
+const busyDays=(ch,skip)=>new Set(liveLog().filter(l=>l.ch===ch&&l.id!==skip&&evState(l)==='plan').map(l=>ymdL(evDate(l))));
+const lastSlot=ch=>(st('up-slot')||{})[ch]||'06:00';
+function pickerHtml(p,ch,when,skip){const busy=busyDays(ch,skip),sd=when?when.slice(0,10):'',stm=when?when.slice(11,16):'',now=new Date();
+ let days='';for(let i=0;i<14;i++){const d=new Date(now);d.setHours(12,0,0,0);d.setDate(d.getDate()+i);const k=ymdL(d);
+  const top=i===0?'Сегодня':i===1?'Завтра':d.toLocaleDateString('ru-RU',{weekday:'short'});const bot=d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+  days+=`<button type="button" class="dchip" data-act="sdday" data-p="${p}" data-v="${k}" aria-pressed="${k===sd}"><b>${esc(top)}</b><small>${esc(bot)}</small>${busy.has(k)?'<i class="bz">уже есть видео</i>':''}</button>`}
+ const base=sd||ymdL(new Date(Date.now()+864e5));
+ const times=TIMES.map(t=>{const d=fromWhen(base+'T'+t);return `<button type="button" class="dchip" data-act="sdtime" data-p="${p}" data-v="${t}" aria-pressed="${t===stm}"><b>${t}</b><small>NY ${d?esc(fmtTz(d,'America/New_York').replace(/^[^,]+,\s*/,'')):''}</small></button>`}).join('');
+ const d=when?fromWhen(when):null;
+ const info=d?`<div class="sdinfo">${d.getTime()<Date.now()+5*60000?'<b style="color:var(--red)">Это время уже прошло, выберите позже</b>':`<span>Выйдет: <b>${esc(fmtLoc(d))}</b> (ваше время)</span><span>Нью-Йорк: ${esc(fmtTz(d,'America/New_York'))}</span><span>Лос-Анджелес: ${esc(fmtTz(d,'America/Los_Angeles'))}</span>`}</div>`:'<div class="sdinfo">Выберите день и время. Вечер в США — это раннее утро по Бишкеку (06:00 ≈ 19:00 в Нью-Йорке).</div>';
+ return `<div class="sched"><span class="lab2">День</span><div class="dchips">${days}</div><span class="lab2">Время (ваше), ниже — время в Нью-Йорке</span><div class="tchips">${times}<input class="inp" type="time" data-act-in="sdtimein" data-p="${p}" value="${esc(stm)}" aria-label="Другое время"><button type="button" class="btn mini" data-act="sdnext" data-p="${p}">Ближайший свободный день</button></div>${info}</div>`}
+const whenInput=p=>p==='rs'?$('#rs-when'):$('#f-when');
+const pickCh=p=>p==='rs'?(RS&&RS.ch):SEL;
+function drawPick(p){if(p==='rs'){const box=$('#rs-pick');if(box&&RS)box.innerHTML=pickerHtml('rs',RS.ch,$('#rs-when').value,RS.id);return}
+ if(val('priv')==='schedule')$('#sd-pick').innerHTML=pickerHtml('f',SEL,$('#f-when').value)}
+function setWhen(p,day,time){const ch=pickCh(p);const now=new Date();
+ if(!day){day=ymdL(now);if(fromWhen(day+'T'+time).getTime()<Date.now()+10*60000)day=ymdL(new Date(Date.now()+864e5))}
+ whenInput(p).value=day+'T'+time;if(p==='f'){counters();validate()}drawPick(p)}
+function sdAct(a,p,v){const cur=whenInput(p).value,ch=pickCh(p);
+ if(a==='sdday')setWhen(p,v,cur?cur.slice(11,16):lastSlot(ch));
+ else if(a==='sdtime')setWhen(p,cur?cur.slice(0,10):'',v);
+ else if(a==='sdnext'){const t=cur?cur.slice(11,16):lastSlot(ch),busy=busyDays(ch,p==='rs'&&RS?RS.id:null);for(let i=0;i<60;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);const k=ymdL(d);if(busy.has(k))continue;if(fromWhen(k+'T'+t).getTime()<Date.now()+10*60000)continue;setWhen(p,k,t);return}}}
+/* календарь */
+let CALW=0,CALCH=st('up-calch')||'*';
+function renderPlan(){const bar=$('#calbar'),cal=$('#cal');if(!bar)return;
+ const now=new Date(),mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7)+CALW*7);
+ const end=new Date(mon);end.setDate(end.getDate()+14);
+ const items=liveLog().filter(l=>CALCH==='*'||l.ch===CALCH);
+ bar.innerHTML=`<div class="seg"><label><input type="radio" name="calch" value="*"${CALCH==='*'?' checked':''}>Все каналы</label>${CH.map(c=>`<label><input type="radio" name="calch" value="${esc(c.ytId)}"${CALCH===c.ytId?' checked':''}>${esc(c.title)}</label>`).join('')}</div>
+ <span style="margin-left:auto"></span><button class="btn mini" data-act="calprev" aria-label="Раньше">‹</button><span class="rng">${esc(mon.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))} – ${esc(new Date(end-864e5).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span><button class="btn mini" data-act="calnext" aria-label="Позже">›</button>${CALW?'<button class="btn mini" data-act="caltoday">Сегодня</button>':''}`;
+ const today=ymdL(now);let html='';
+ for(let i=0;i<14;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const k=ymdL(d);const evs=items.filter(l=>ymdL(evDate(l))===k).sort((a,b)=>evDate(a)-evDate(b));
+  const past=k<today;
+  html+=`<div class="day${k===today?' today':''}${past?' past':''}${evs.length?' has':''}"><div class="dh"><span>${esc(d.toLocaleDateString('ru-RU',{weekday:'short'}))} ${d.getDate()}</span>${k===today?'<span>сегодня</span>':''}</div>`+
+   evs.map(l=>{const c=chOf(l.ch),stt=evState(l);return `<button class="ev ${stt}" data-act="ev" data-id="${esc(l.id)}"><span class="et">${esc(evDate(l).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}))}${l.short?' · Shorts':''}</span><span class="en">${esc(l.title)}</span>${CALCH==='*'?`<span class="ec">${esc(c?c.title:l.chTitle||'')}</span>`:''}</button>`}).join('')+
+   (!evs.length&&!past?'<span class="free">свободно</span>':'')+'</div>'}
+ cal.innerHTML=html;
+ const planned=items.filter(l=>evState(l)==='plan').length;let gaps=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);if(!items.some(l=>evState(l)!=='priv'&&ymdL(evDate(l))===ymdL(d)))gaps++}
+ $('#plan-sum').textContent=`Запланировано: ${planned}`+(gaps?` · пустых дней на неделе вперёд: ${gaps}`:' · неделя вперёд закрыта');
+}
+/* окно ролика: перенести / выпустить */
+let RS=null;
+function openEv(id){const l=LOG.find(x=>x.id===id);if(!l)return;RS=l;const c=chOf(l.ch),stt=evState(l),d=evDate(l),vid=/^[\w-]{6,20}$/.test(l.ytId||'')?l.ytId:'';
+ const can=stt!=='out';
+ $('#rs-body').innerHTML=`<div class="ph"><h2 id="rs-h" style="margin-right:auto">${stt==='plan'?'Запланированное видео':stt==='out'?'Вышедшее видео':'Видео с ограниченным доступом'}</h2><button class="btn mini" data-act="rsclose" aria-label="Закрыть">✕</button></div>
+ <div style="display:grid;grid-template-columns:${vid?'120px ':''}minmax(0,1fr);gap:12px;align-items:center">${vid?`<img src="https://i.ytimg.com/vi/${vid}/mqdefault.jpg" alt="" style="width:120px;border-radius:8px">`:''}<div><b>${esc(l.title)}</b><div class="sub">${esc(c?c.title:l.chTitle||'')}${l.short?' · Shorts':''}</div><div class="sub">${stt==='plan'?'Выйдет: ':stt==='out'?'Вышло: ':'Загружено: '}${esc(fmtLoc(d))}</div></div></div>
+ ${can?`<input type="hidden" id="rs-when" value="${stt==='plan'?esc(whenStr(d)):''}"><div id="rs-pick"></div><p class="note" id="rs-msg"></p>
+ <div class="sendrow"><button class="btn primary" data-act="rsmove" id="rs-go">${stt==='plan'?'Перенести на это время':'Запланировать на это время'}</button><button class="btn" data-act="rsnow">Опубликовать сейчас</button>${vid?`<a class="btn" href="https://studio.youtube.com/video/${vid}/edit" target="_blank" rel="noopener">Studio ↗</a>`:''}</div>`:
+ `<div class="sendrow">${vid?`<a class="btn primary" href="https://youtu.be/${vid}" target="_blank" rel="noopener">Смотреть</a><a class="btn" href="https://studio.youtube.com/video/${vid}/edit" target="_blank" rel="noopener">Studio ↗</a>`:''}</div>`}`;
+ if(can)drawPick('rs');const dl=$('#rs');if(!dl.open)dl.showModal()}
+async function ensureTok(id,say){if(!tokOk(id)||TOK[id].exp-Date.now()<5*60000){if(!canRenew(id)){say('Сначала войдите в этот канал вверху страницы',true);return false}say('Продлеваю вход…');if(!(await renew(id))||!tokOk(id)){say('Не удалось продлить вход: нажмите «Войти» у канала',true);return false}}
+ if(!TOK[id].edit){say('Нет разрешения на управление каналом: нажмите «Войти заново» у канала и отметьте все галочки',true);return false}return true}
+async function rsApply(mode){const l=RS;if(!l)return;const say=(m,bad)=>{const el=$('#rs-msg');if(el){el.textContent=m||'';el.style.color=bad?'var(--red)':''}};
+ let iso='';if(mode==='move'){const w=$('#rs-when').value,d=fromWhen(w);if(!d){say('Выберите день и время',true);return}if(d.getTime()<Date.now()+10*60000){say('Время должно быть хотя бы на 10 минут позже текущего',true);return}iso=d.toISOString()}
+ else if(!confirm('Опубликовать «'+l.title+'» прямо сейчас для всех?'))return;
+ if(!(await ensureTok(l.ch,say)))return;const btns=[...document.querySelectorAll('#rs .sendrow button')];btns.forEach(b=>b.disabled=true);say('Сохраняю на YouTube…');
+ try{const j=await api('GET',YT+'/videos?part=status&id='+encodeURIComponent(l.ytId),null,TOK[l.ch].t);const it=j.items&&j.items[0];
+  if(!it){await db.collection('tasks').doc(l.id).set({deleted:true},{merge:true});say('Этого видео больше нет на YouTube. Убрал его из плана.',true);return}
+  const s0=it.status||{},stt={privacyStatus:mode==='now'?'public':'private'};['embeddable','license','publicStatsViewable','selfDeclaredMadeForKids','containsSyntheticMedia'].forEach(k=>{if(s0[k]!==undefined)stt[k]=s0[k]});if(iso)stt.publishAt=iso;
+  await api('PUT',YT+'/videos?part=status',{id:l.ytId,status:stt},TOK[l.ch].t);
+  await db.collection('tasks').doc(l.id).set({publishAt:iso,privacy:stt.privacyStatus,movedBy:me,movedAt:Date.now()},{merge:true});
+  if(iso){const sl=st('up-slot')||{};sl[l.ch]=whenStr(new Date(iso)).slice(11,16);st('up-slot',sl)}
+  toast(mode==='now'?'Видео опубликовано':'Перенесено на '+fmtLoc(new Date(iso)));$('#rs').close()}
+ catch(e){say('YouTube не принял изменение: '+e.message,true)}finally{btns.forEach(b=>b.disabled=false)}}
+/* сверка с YouTube: если что-то перенесли или удалили прямо в Studio */
+const SYNCED={};
+async function syncPlan(){for(const c of CH){const id=c.ytId;if(!tokOk(id)||(SYNCED[id]&&Date.now()-SYNCED[id]<10*60000))continue;SYNCED[id]=Date.now();
+ const mine=liveLog().filter(l=>l.ch===id&&/^[\w-]{6,20}$/.test(l.ytId||'')).slice(0,50);if(!mine.length)continue;
+ try{const j=await api('GET',YT+'/videos?part=status&id='+mine.map(l=>l.ytId).join(','),null,TOK[id].t);const got={};(j.items||[]).forEach(it=>got[it.id]=it.status||{});
+  for(const l of mine){const s=got[l.ytId];if(!s){if(Date.now()-(l.at||0)>10*60000)db.collection('tasks').doc(l.id).set({deleted:true},{merge:true}).catch(()=>{});continue}
+   const pa=s.publishAt||'',pv=s.privacyStatus||'';const same=(pa?new Date(pa).getTime():0)===(l.publishAt?new Date(l.publishAt).getTime():0)&&pv===l.privacy;
+   if(!same)db.collection('tasks').doc(l.id).set({publishAt:pa||(pv==='public'&&l.publishAt?l.publishAt:''),privacy:pv},{merge:true}).catch(()=>{})}}catch(e){}}}
 
 /* ---- профиль канала ---- */
 let PROF={id:'',bs:null,kids:null};
@@ -442,6 +564,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='connect')connect();else if(a==='login')connect(id);else if(a==='pick'){if(id!==SEL)APPLIED='';selectCh(id);if(!tokOk(id)&&!canRenew(id))toast('Чтобы загружать, нажмите «Войти»');else if(tokOk(id))loadCats()}
  else if(a==='rmh'){HASH.splice(+b.dataset.i,1);drawChips()}else if(a==='rmt'){TAGS.splice(+b.dataset.i,1);drawChips()}
  else if(a==='addloc'){LOCS.push({lang:$('#f-lang').value==='en'?'ru':'en',title:'',desc:''});drawLocs()}else if(a==='rmloc'){LOCS.splice(+b.dataset.i,1);drawLocs()}
+ else if(a==='sdday'||a==='sdtime'||a==='sdnext')sdAct(a,b.dataset.p,b.dataset.v);
+ else if(a==='ev')openEv(id);else if(a==='rsclose')$('#rs').close();else if(a==='rsmove')rsApply('move');else if(a==='rsnow')rsApply('now');
+ else if(a==='calprev'){CALW--;renderPlan()}else if(a==='calnext'){CALW++;renderPlan()}else if(a==='caltoday'){CALW=0;renderPlan()}
  else if(a==='profload')loadProf();else if(a==='profsave')saveProf();
  else if(a==='savepreset'){if(!SEL){toast('Сначала выберите канал');return}db.collection('tasks').doc('yt_'+SEL).set({preset:collectPreset()},{merge:true}).then(()=>toast('Настройки канала сохранены для всей команды')).catch(()=>toast('Не удалось сохранить'))}
  else if(a==='upload'){window.onbeforeunload=()=>'Идёт загрузка видео';upload()}});
@@ -450,7 +575,8 @@ for(const [d,f,fn] of [['#vdrop','#vfile',()=>takeVideo($('#vfile').files[0])],[
  $(f).addEventListener('change',fn);D.addEventListener('dragover',e=>{e.preventDefault();D.classList.add('over')});D.addEventListener('dragleave',()=>D.classList.remove('over'));
  D.addEventListener('drop',e=>{e.preventDefault();D.classList.remove('over');const x=e.dataTransfer.files[0];if(d==='#vdrop')takeVideo(x);else takeThumb(x)})}
 document.addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\/(jpeg|png)$/.test(x.type));if(f){e.preventDefault();takeThumb(f)}});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.loc!==undefined){LOCS[+t.dataset.loc][t.dataset.f]=t.value;return}if(['f-title','f-desc','p-footer','f-when'].includes(t.id)){counters();updatePreview()}if(t.id==='pr-desc'||t.id==='pr-kw')profCounters()});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.loc!==undefined){LOCS[+t.dataset.loc][t.dataset.f]=t.value;return}if(['f-title','f-desc','p-footer','f-when'].includes(t.id)){counters();updatePreview()}if(t.id==='pr-desc'||t.id==='pr-kw')profCounters();if(t.id==='f-when')drawPick('f');if(t.dataset.actIn==='sdtimein'&&/^\d\d:\d\d$/.test(t.value)){const cur=whenInput(t.dataset.p).value;whenInput(t.dataset.p).value=(cur?cur.slice(0,10):ymdL(new Date(Date.now()+864e5)))+'T'+t.value;if(t.dataset.p==='f'){counters();validate()}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='calch'){CALCH=t.value;st('up-calch',CALCH);renderPlan()}if(t.dataset&&t.dataset.actIn==='sdtimein')drawPick(t.dataset.p)});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.loc!==undefined){LOCS[+t.dataset.loc][t.dataset.f]=t.value;return}if(t.name==='priv')onPriv();else{counters()}});
 for(const [inp,kind] of [['#hashin','h'],['#tagin','t']]){const I=$(inp);I.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();if(I.value.trim()){addChips(kind,I.value);I.value=''}}else if(e.key==='Backspace'&&!I.value){const arr=kind==='h'?HASH:TAGS;if(arr.length){arr.pop();drawChips()}}});
  I.addEventListener('blur',()=>{if(I.value.trim()){addChips(kind,I.value);I.value=''}});I.addEventListener('paste',e=>{const t=e.clipboardData.getData('text');if(/[,\n]/.test(t)){e.preventDefault();addChips(kind,t)}})}
