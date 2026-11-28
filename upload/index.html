@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Загрузка видео</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool: a calm upload desk that never loses a setting
+   IDEA a broadcast control desk: source on the left, settings on the right, one big send button
+   PICTURE the live preview of the video card (thumbnail, title, channel) that updates as you type
+   COLOUR white ground, ink, rec red for the send action, green for done, channel colours as tags
+   TYPE Onest 800 titles + Onest text
+   LAYOUT laptop: channels strip, two columns (media | settings), sticky send bar; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f12);--ink:light-dark(#101114,#eceef2);--mute:light-dark(#5d6270,#9aa0ad);--col:light-dark(#f1f2f4,#17191e);--card:light-dark(#ffffff,#22252b);--line:light-dark(#dcdfe5,#30343c);--red:#e5202e;--green:#00a862;--blue:#2357ff;--focus:light-dark(#2357ff,#7d9bff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+a{color:var(--focus)}
+.band{padding-inline:max(3vw,16px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:20px 10px}
+.brand{display:flex;align-items:center;gap:14px;margin-right:auto}
+.rec{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 18%,transparent)}
+h1{font-size:32px;line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0}
+h2{font-size:22px;margin:0;font-weight:800;letter-spacing:-.01em}
+h3{font-size:16px;margin:0;font-weight:800}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--mute)}
+.btn:disabled{opacity:.45;cursor:default}
+.primary{background:var(--red);border-color:var(--red);color:#fff}
+.primary:hover{background:#c8141f;border-color:#c8141f}
+.wrap{display:grid;gap:16px;padding-bottom:120px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card);display:grid;gap:12px}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ph h2{margin-right:auto}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.warnbox{background:color-mix(in srgb,#ff8a00 14%,var(--card));border-color:#ff8a00}
+.warnbox ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.chans{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.chan{border:2px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px;align-items:center;background:var(--bg);text-align:left}
+.chan[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.chan img,.chan .ava{width:48px;height:48px;border-radius:50%;grid-row:span 2;object-fit:cover;background:var(--col);display:grid;place-items:center;font-weight:800}
+.chan b{font-size:16px;overflow-wrap:anywhere}
+.st{font-size:13px;font-weight:600}
+.st.ok{color:var(--green)}
+.st.off{color:var(--mute)}
+.chan .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mini{min-height:34px;padding:4px 10px;font-size:13px;border-radius:999px}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:18px;border:1px dashed var(--line);border-radius:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.colL{display:grid;gap:12px;position:sticky;top:12px}
+.colR{display:grid;gap:12px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;display:grid;gap:6px;justify-items:center;text-align:center;color:var(--mute);background:var(--bg);cursor:pointer;min-height:120px;align-content:center}
+.drop.over{border-color:var(--focus);background:color-mix(in srgb,var(--focus) 8%,var(--bg))}
+.drop b{color:var(--ink)}
+.drop.has{border-style:solid;border-color:var(--green)}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--col)}
+.tag.red{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.tag.green{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.tag.warn{background:color-mix(in srgb,#ff8a00 20%,transparent);color:light-dark(#9a5200,#ffb15c)}
+.prev{border-radius:14px;overflow:hidden;background:var(--col)}
+.pthumb{aspect-ratio:16/9;background:#000;display:grid;place-items:center;color:#9aa0ad;font-size:14px;position:relative}
+.pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pthumb .dur{position:absolute;right:8px;bottom:8px;background:#000c;color:#fff;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px}
+.pmeta{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:10px}
+.pmeta img,.pmeta .ava{width:36px;height:36px;border-radius:50%;background:var(--card);object-fit:cover;display:grid;place-items:center;font-weight:800;font-size:14px}
+.pmeta b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.pmeta span{font-size:13px;color:var(--mute)}
+.pht{display:flex;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--focus)}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+.inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);font-size:16px;color:var(--ink);min-height:44px}
+textarea.inp{min-height:150px;resize:vertical;line-height:1.45}
+.cnt{font-size:12px;color:var(--mute);justify-self:end;font-variant-numeric:tabular-nums}
+.cnt.bad{color:var(--red);font-weight:800}
+.lab{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0;display:grid;gap:10px}
+legend{font-weight:800;padding:0 6px;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:inline-flex;flex-direction:row;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;background:var(--bg)}
+.seg input{accent-color:var(--red);width:16px;height:16px}
+.seg label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chk{display:flex;flex-direction:row;align-items:flex-start;gap:10px;color:var(--ink);font-size:15px}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--red);flex:none}
+.chk small{display:block;color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg);min-height:44px}
+.chips input{border:0;outline:0;background:none;flex:1 1 120px;min-height:30px;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--col);border-radius:999px;padding:3px 4px 3px 10px;font-size:14px;font-weight:600}
+.chip button{border:0;background:none;width:22px;height:22px;border-radius:50%;font-size:15px;line-height:1;color:var(--mute)}
+.loc{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:6px;align-items:start}
+.loc textarea{min-height:60px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.sendbar{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-block:12px;display:grid;gap:8px}
+.sendrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sendrow .sum{margin-right:auto;font-size:14px;color:var(--mute)}
+.sendrow .primary{min-width:220px;min-height:52px;font-size:17px}
+.prog{height:10px;border-radius:5px;background:var(--col);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.prog.ok i{background:var(--green)}
+.steps{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.steps .done{color:var(--green);font-weight:700}
+.steps .now{color:var(--ink);font-weight:800}
+.steps .err{color:var(--red);font-weight:800}
+.log{display:grid;gap:8px}
+.lrow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
+.lrow img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--col)}
+.lrow b{display:block;overflow-wrap:anywhere}
+.studio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.studio div{background:var(--col);border-radius:12px;padding:12px;font-size:14px}
+.studio b{display:block;margin-bottom:2px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:calc(100% - 32px)}
+#toast.on{opacity:1}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.colL{position:static}}
+@media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.loc{grid-template-columns:minmax(0,1fr) 44px}.loc select{grid-column:1/-1}.lrow{grid-template-columns:72px minmax(0,1fr)}.lrow img{width:72px}.lrow .btn{grid-column:2;justify-self:start}.sendrow .primary{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="top band">
+<div class="brand"><span class="rec" aria-hidden="true"></span><h1>Загрузка видео</h1></div>
+<a class="btn" href="../">← Доска задач</a>
+</header>
+<main class="band wrap">
+<section class="panel warnbox" id="setup" hidden>
+<h2>Осталось подключить Google</h2>
+<p class="sub" style="color:var(--ink)">Страница готова, но ей нужен Client ID из Google Cloud. Без него YouTube не даст загружать видео. Пошаговая инструкция есть в чате с Claude. Когда Client ID будет вписан в начало скрипта этой страницы, этот блок исчезнет.</p>
+</section>
+
+<section class="panel">
+<div class="ph"><h2>Каналы</h2><button class="btn" id="addch" data-act="connect">+ Подключить канал</button></div>
+<div id="chans" class="chans"></div>
+<p class="note">Вход действует около часа, потом страница попросит войти ещё раз. Пароли и ключи сайт не хранит: вход идёт через окно Google.</p>
+</section>
+
+<section class="panel" id="form">
+<div class="ph"><h2>Новое видео</h2><span class="sub" id="forch">Сначала выберите канал</span></div>
+<div class="grid">
+<div class="colL">
+<div class="drop" id="vdrop" tabindex="0" role="button" aria-label="Выбрать видеофайл"><b>Видео</b><span id="vtxt">Перетащите файл сюда или нажмите, чтобы выбрать. Файл уходит в YouTube как есть, без сжатия.</span><input type="file" id="vfile" accept="video/*" hidden></div>
+<div class="facts" id="vfacts"></div>
+<div class="drop" id="tdrop" tabindex="0" role="button" aria-label="Выбрать превью"><b>Превью (обложка)</b><span id="ttxt">Перетащите, вставьте Ctrl+V или выберите картинку. Лучше 1280×720, JPG или PNG.</span><input type="file" id="tfile" accept="image/jpeg,image/png" hidden></div>
+<div class="prev" aria-label="Как будет выглядеть ролик"><div class="pthumb" id="pthumb"><span>Здесь будет превью</span></div>
+<div class="pmeta"><span id="pav" class="ava">?</span><div><b id="ptitle">Название ролика</b><span id="pch">Канал</span><div class="pht" id="phash"></div></div></div></div>
+</div>
+<div class="colR">
+<label><span class="lab">Название <span class="cnt" id="ct-title">0/100</span></span><input class="inp" id="f-title" maxlength="100" placeholder="Например: Why Every Train Carries Sand"></label>
+<label><span class="lab">Описание <span class="cnt" id="ct-desc">0/5000 байт</span></span><textarea class="inp" id="f-desc" placeholder="Описание. Таймкоды вида 00:00 превращаются в главы."></textarea></label>
+<label class="chk"><input type="checkbox" id="f-footer" checked><span>Добавить подвал канала в конец описания<small id="footprev">Подвал задаётся в настройках канала ниже</small></span></label>
+<div><span class="lab" style="font-size:13px;color:var(--mute)">Хэштеги (уйдут в конец описания, первые 3 видны над названием) <span class="cnt" id="ct-hash">0</span></span><div class="chips" id="hashbox"><input id="hashin" placeholder="#history, Enter"></div></div>
+<div><span class="lab" style="font-size:13px;color:var(--mute)">Теги (скрытые ключевые слова) <span class="cnt" id="ct-tags">0/500</span></span><div class="chips" id="tagbox"><input id="tagin" placeholder="слово или фраза, Enter"></div></div>
+<fieldset><legend>Доступ и публикация</legend>
+<div class="seg" id="priv"><label><input type="radio" name="priv" value="public" checked>Открытый</label><label><input type="radio" name="priv" value="unlisted">По ссылке</label><label><input type="radio" name="priv" value="private">Ограниченный</label><label><input type="radio" name="priv" value="schedule">Запланировать</label></div>
+<label id="schedbox" hidden>Когда опубликовать (ваше время)<input class="inp" type="datetime-local" id="f-when"></label>
+</fieldset>
+<fieldset><legend>Аудитория</legend>
+<div class="seg"><label><input type="radio" name="kids" value="no" checked>Не для детей</label><label><input type="radio" name="kids" value="yes">Для детей</label></div>
+<p class="note">Это требование закона (COPPA): ответить нужно для каждого видео. «Для детей» отключает комментарии, уведомления и персональную рекламу. Ограничения 18+ сайт не ставит: видео будет доступно всем возрастам, если YouTube сам не решит иначе.</p>
+</fieldset>
+<fieldset><legend>Раскрытие информации</legend>
+<label class="chk"><input type="checkbox" id="f-ai"><span>Изменённый или сгенерированный реалистичный контент<small>Ставьте, если ИИ создал реалистичных людей, места или события, которых не было. Мультяшная графика, озвучка и монтаж — не нужно.</small></span></label>
+</fieldset>
+<fieldset><legend>Детали</legend>
+<div class="g3"><label>Категория<select class="inp" id="f-cat"></select></label>
+<label>Язык названия и описания<select class="inp" id="f-lang"></select></label>
+<label>Язык речи в видео<select class="inp" id="f-alang"></select></label></div>
+<div class="g2"><label>Лицензия<select class="inp" id="f-lic"><option value="youtube">Стандартная лицензия YouTube</option><option value="creativeCommon">Creative Commons</option></select></label>
+<label>Дата записи (необязательно)<input class="inp" type="date" id="f-rec"></label></div>
+<label class="chk"><input type="checkbox" id="f-embed" checked><span>Разрешить встраивание на другие сайты</span></label>
+<label class="chk"><input type="checkbox" id="f-stats" checked><span>Показывать расширенную статистику на странице видео</span></label>
+</fieldset>
+<fieldset><legend>Переводы названия и описания</legend>
+<div id="locs" style="display:grid;gap:8px"></div>
+<div><button class="btn mini" type="button" data-act="addloc">+ Добавить язык</button></div>
+<p class="note">Зрители с другим языком увидят переведённое название и описание. Нужен язык названия выше.</p>
+</fieldset>
+<fieldset><legend>Настройки канала по умолчанию</legend>
+<label>Подвал описания (ссылки, призыв подписаться)<textarea class="inp" id="p-footer" style="min-height:80px" placeholder="Подписывайся, каждый день новая история!"></textarea></label>
+<p class="note">Нажмите «Сохранить как настройки канала», и для этого канала будут подставляться всё, что сейчас выбрано: доступ, аудитория, ИИ, категория, языки, лицензия, встраивание, статистика, подвал, хэштеги и теги. Название и основной текст описания не сохраняются.</p>
+<div><button class="btn" type="button" data-act="savepreset" id="savepreset">Сохранить как настройки канала</button></div>
+</fieldset>
+</div></div>
+</section>
+
+<section class="panel"><h2>Последние загрузки</h2><div class="log" id="log"></div></section>
+
+<section class="panel"><h2>Что настраивается только в YouTube Studio</h2>
+<p class="sub">YouTube не даёт менять эти настройки через API. Их делают в Studio после загрузки, обычно один раз на канал.</p>
+<div class="studio">
+<div><b>Ограничение 18+</b>Сайт его не ставит, видео доступно всем. Ставить вручную, только если нужно.</div>
+<div><b>Плейлисты</b>Studio → Контент → видео → Плейлисты.</div>
+<div><b>Субтитры</b>YouTube сам делает автосубтитры. Свои можно загрузить в Studio → Субтитры.</div>
+<div><b>Конечные заставки и подсказки</b>Только в длинных видео. Studio → видео → Конечная заставка.</div>
+<div><b>Комментарии и модерация</b>Studio → Настройки → Сообщество, задаётся один раз на канал.</div>
+<div><b>Ремиксы и связанное видео у Shorts</b>Studio → видео → Shorts. Ссылка на длинный ролик сильно помогает переходам.</div>
+<div><b>Платная реклама</b>Если в видео есть реклама, отметьте в Studio → видео → Дополнительно.</div>
+<div><b>Загрузка по умолчанию</b>Studio → Настройки → Загрузка видео: базовые настройки для загрузок через сам YouTube.</div>
+</div></section>
+</main>
+<div class="sendbar band" id="sendbar"><div class="sendrow"><span class="sum" id="sum">Выберите канал и видео</span><button class="btn primary" id="go" data-act="upload" disabled>Загрузить на YouTube</button></div>
+<div class="prog" id="prog" hidden><i></i></div><div class="steps" id="steps" hidden></div></div>
+<div id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+/* ==== НАСТРОЙКА ====================================================
+   GOOGLE_CLIENT_ID — OAuth Client ID (тип «Web application») из Google Cloud.
+   Это не секрет: он виден в коде любой страницы, которая входит через Google.
+================================================================== */
+const GOOGLE_CLIENT_ID = '';
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB-EzaX7Aums9XBgJHcqfeT-dH7oVnPvvs",
+  authDomain: "studio-board-ee2d2.firebaseapp.com",
+  projectId: "studio-board-ee2d2",
+  storageBucket: "studio-board-ee2d2.firebasestorage.app",
+  messagingSenderId: "197367362452",
+  appId: "1:197367362452:web:4c07e31b48ef046b089581"
+};
+{
+const SCOPES='https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly';
+const YT='https://www.googleapis.com/youtube/v3',UP='https://www.googleapis.com/upload/youtube/v3';
+const CHUNK=32*1024*1024;
+const LANGS=[['','Не указан'],['en','Английский'],['ru','Русский'],['ky','Кыргызский'],['kk','Казахский'],['uz','Узбекский'],['es','Испанский'],['pt','Португальский'],['de','Немецкий'],['fr','Французский'],['tr','Турецкий'],['ar','Арабский'],['hi','Хинди'],['id','Индонезийский'],['ja','Японский'],['ko','Корейский'],['zh-Hans','Китайский']];
+const FALLBACK_CATS=[['27','Образование'],['24','Развлечения'],['22','Люди и блоги'],['28','Наука и техника'],['1','Фильмы и анимация'],['20','Игры'],['23','Юмор'],['25','Новости и политика'],['26','Хобби и стиль'],['17','Спорт'],['19','Путешествия'],['10','Музыка'],['15','Животные'],['2','Транспорт'],['29','Некоммерческие организации']];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=(k,v,ses)=>{try{const o=ses?sessionStorage:localStorage;if(v===undefined)return JSON.parse(o.getItem(k));if(v===null)o.removeItem(k);else o.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const toast=m=>{const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3200)};
+const fsize=n=>n>1073741824?(n/1073741824).toFixed(2)+' ГБ':n>1048576?(n/1048576).toFixed(1)+' МБ':Math.max(1,Math.round(n/1024))+' КБ';
+const fdur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const bytes=s=>new TextEncoder().encode(s).length;
+const me=st('studio-me')||'';
+let db=null,CH=[],LOG=[],SEL=st('up-sel')||'',TOK=st('up-tok',undefined,true)||{},VID=null,VMETA=null,TH=null,HASH=[],TAGS=[],BUSY=false,CATS=FALLBACK_CATS,LOCS=[];
+const opt=(arr,v)=>arr.map(([k,n])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(n)}</option>`).join('');
+const chOf=id=>CH.find(c=>c.ytId===id);
+const tokOk=id=>TOK[id]&&TOK[id].exp>Date.now();
+const saveTok=()=>st('up-tok',TOK,true);
+
+/* ---- база (каналы, настройки, журнал) ---- */
+function startDb(){try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){console.error(e);return}
+ db.collection('tasks').where('status','==','asset').onSnapshot(q=>{const all=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));CH=all.filter(a=>a.kind==='ytchannel').sort((a,b)=>(a.at||0)-(b.at||0));LOG=all.filter(a=>a.kind==='ytupload').sort((a,b)=>(b.at||0)-(a.at||0));renderChans();renderLog();if(SEL&&!chOf(SEL)&&CH.length)SEL='';if(!SEL&&CH.length===1)selectCh(CH[0].ytId);else if(SEL&&chOf(SEL)&&APPLIED!==SEL)selectCh(SEL);else{if(SEL&&chOf(SEL))$('#forch').textContent='Канал: '+chOf(SEL).title;updatePreview();validate()}},e=>console.error(e))}
+
+/* ---- Google вход ---- */
+async function api(method,url,body,token,extra){const h=Object.assign({Authorization:'Bearer '+token},extra||{});if(body&&!(body instanceof Blob))h['Content-Type']='application/json';
+ const r=await fetch(url,{method,headers:h,body:body?(body instanceof Blob?body:JSON.stringify(body)):undefined});let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const msg=(j&&j.error&&(j.error.message||(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)))||('Ошибка '+r.status);const err=new Error(msg);err.status=r.status;err.reason=j&&j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason;throw err}return j}
+function connect(expect){if(!GOOGLE_CLIENT_ID){toast('Сначала нужен Client ID из Google Cloud (инструкция в чате)');return}
+ if(!(window.google&&google.accounts&&google.accounts.oauth2)){toast('Окно Google ещё загружается, попробуйте через секунду');return}
+ const tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:SCOPES,prompt:'select_account',callback:async r=>{
+  if(!r||r.error||!r.access_token){toast('Вход отменён');return}
+  if(!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/youtube.upload')){toast('Нужно разрешить загрузку видео: отметьте все галочки в окне Google');return}
+  try{const j=await api('GET',YT+'/channels?part=snippet&mine=true',null,r.access_token);const c=j.items&&j.items[0];
+   if(!c){toast('У выбранного аккаунта нет YouTube-канала. В окне Google выберите сам канал');return}
+   TOK[c.id]={t:r.access_token,exp:Date.now()+((+r.expires_in||3600)-120)*1000};saveTok();
+   const sn=c.snippet||{},th=(sn.thumbnails&&(sn.thumbnails.medium||sn.thumbnails.default)||{}).url||'';
+   await db.collection('tasks').doc('yt_'+c.id).set({kind:'ytchannel',status:'asset',title:sn.title||'Канал',ytId:c.id,handle:sn.customUrl||'',thumb:/^https:\/\//.test(th)?th:'',lastBy:me,at:Date.now()},{merge:true});
+   if(expect&&expect!==c.id)toast('Вы вошли в другой канал: '+(sn.title||''));else toast('Канал «'+(sn.title||'')+'» подключён');
+   selectCh(c.id);loadCats()}catch(e){toast('Не удалось получить канал: '+e.message)}}});
+ tc.requestAccessToken()}
+
+/* ---- каналы ---- */
+function renderChans(){const el=$('#chans');if(!CH.length){el.innerHTML='<div class="empty">Каналов пока нет. Нажмите «Подключить канал» и выберите канал в окне Google.</div>';return}
+ el.innerHTML=CH.map(c=>{const ok=tokOk(c.ytId);return `<div class="chan" aria-pressed="${SEL===c.ytId}">${c.thumb?`<img src="${esc(c.thumb)}" alt="">`:`<span class="ava">${esc((c.title||'?')[0])}</span>`}<b>${esc(c.title)}</b>
+ <span class="st ${ok?'ok':'off'}">${ok?'Вход выполнен':'Нужно войти'}${c.handle?' · '+esc(c.handle):''}</span>
+ <div class="acts"><button class="btn mini" data-act="pick" data-id="${esc(c.ytId)}">${SEL===c.ytId?'Выбран':'Выбрать'}</button><button class="btn mini" data-act="login" data-id="${esc(c.ytId)}">${ok?'Войти заново':'Войти'}</button><a class="btn mini" href="https://studio.youtube.com/channel/${esc(c.ytId)}" target="_blank" rel="noopener">Studio</a></div></div>`}).join('')}
+let APPLIED='';
+function selectCh(id){SEL=id;st('up-sel',id);const c=chOf(id);renderChans();if(c){$('#forch').textContent='Канал: '+c.title;if(APPLIED!==id){APPLIED=id;applyPreset(c.preset||{})}}updatePreview();validate()}
+function collectPreset(){return{privacy:val('priv'),kids:val('kids'),ai:$('#f-ai').checked,cat:$('#f-cat').value,lang:$('#f-lang').value,alang:$('#f-alang').value,lic:$('#f-lic').value,embed:$('#f-embed').checked,stats:$('#f-stats').checked,footer:$('#p-footer').value,hash:HASH.slice(),tags:TAGS.slice()}}
+function applyPreset(p){setVal('priv',p.privacy||'public');setVal('kids',p.kids||'no');$('#f-ai').checked=!!p.ai;if(p.cat)ensureCat(p.cat);$('#f-cat').value=p.cat||'27';$('#f-lang').value=p.lang||'en';$('#f-alang').value=p.alang||p.lang||'en';$('#f-lic').value=p.lic||'youtube';$('#f-embed').checked=p.embed!==false;$('#f-stats').checked=p.stats!==false;$('#p-footer').value=p.footer||'';HASH=(p.hash||[]).slice();TAGS=(p.tags||[]).slice();drawChips();onPriv();counters();updatePreview()}
+const val=n=>{const r=document.querySelector(`input[name=${n}]:checked`);return r?r.value:''};
+const setVal=(n,v)=>{const r=document.querySelector(`input[name=${n}][value="${v}"]`);if(r)r.checked=true};
+function ensureCat(id){if(!CATS.some(c=>c[0]===id))CATS.push([id,'Категория '+id]);$('#f-cat').innerHTML=opt(CATS,id)}
+async function loadCats(){const t=TOK[SEL];if(!t||!tokOk(SEL))return;try{const j=await api('GET',YT+'/videoCategories?part=snippet&regionCode=US&hl=ru',null,t.t);const list=(j.items||[]).filter(i=>i.snippet&&i.snippet.assignable).map(i=>[i.id,i.snippet.title]);if(list.length){const cur=$('#f-cat').value;CATS=list;$('#f-cat').innerHTML=opt(CATS,cur||'27')}}catch(e){}}
+
+/* ---- видео и превью ---- */
+function takeVideo(f){if(!f)return;if(!f.type.startsWith('video/')&&!/\.(mp4|mov|mkv|webm|avi|m4v|mpg|mpeg|wmv|flv|3gp)$/i.test(f.name)){toast('Это не видеофайл');return}
+ VID=f;VMETA=null;$('#vdrop').classList.add('has');$('#vtxt').textContent=f.name+' · '+fsize(f.size);$('#vfacts').innerHTML='<span class="tag">Читаю параметры…</span>';
+ if(!$('#f-title').value.trim()){$('#f-title').value=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').slice(0,100);counters()}
+ const u=URL.createObjectURL(f),v=document.createElement('video');v.preload='metadata';v.muted=true;
+ v.onloadedmetadata=()=>{VMETA={w:v.videoWidth,h:v.videoHeight,d:v.duration};URL.revokeObjectURL(u);factsVideo();updatePreview();validate()};
+ v.onerror=()=>{VMETA=null;$('#vfacts').innerHTML='<span class="tag warn">Браузер не смог прочитать параметры, но YouTube файл примет</span>';URL.revokeObjectURL(u);validate()};v.src=u;validate()}
+const isShort=()=>VMETA&&VMETA.h>=VMETA.w&&VMETA.d<=180.5;
+function factsVideo(){const m=VMETA,f=[];if(!m)return;const short=isShort(),sh=Math.min(m.w,m.h);
+ f.push(`<span class="tag">${m.w}×${m.h}</span>`,`<span class="tag">${fdur(m.d)}</span>`,`<span class="tag">${fsize(VID.size)}</span>`);
+ f.push(short?'<span class="tag red">Будет Shorts</span>':(m.h>m.w?'<span class="tag warn">Вертикальное, но длиннее 3 минут: обычное видео</span>':'<span class="tag">Обычное видео</span>'));
+ if(sh<1080)f.push('<span class="tag warn">Меньше 1080p: картинка будет мягче</span>');else f.push('<span class="tag green">Качество '+(sh>=2160?'4K':sh>=1440?'1440p':'1080p')+'</span>');
+ $('#vfacts').innerHTML=f.join('')}
+async function takeThumb(f){if(!f||!/^image\/(jpeg|png)$/.test(f.type)){toast('Превью: нужен JPG или PNG');return}
+ try{const bmp=await createImageBitmap(f);let blob=f;
+  if(f.size>2*1024*1024||bmp.width>2560){const s=Math.min(1,1920/bmp.width),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+   for(const q of [.92,.86,.8,.72]){blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob.size<=2*1024*1024)break}}
+  TH={blob,url:URL.createObjectURL(blob),w:bmp.width,h:bmp.height};$('#tdrop').classList.add('has');
+  const ratio=bmp.width/bmp.height;$('#ttxt').textContent=`${bmp.width}×${bmp.height} · ${fsize(blob.size)}`+(Math.abs(ratio-16/9)>.05?' · не 16:9, YouTube обрежет края':'')+(bmp.width<1280?' · меньше 1280 px, будет мыльно':'');updatePreview()}catch(e){toast('Не удалось открыть картинку')}}
+function updatePreview(){const c=chOf(SEL);$('#ptitle').textContent=$('#f-title').value.trim()||'Название ролика';$('#pch').textContent=c?c.title:'Канал';
+ $('#pav').outerHTML=c&&c.thumb?`<img id="pav" src="${esc(c.thumb)}" alt="">`:`<span id="pav" class="ava">${esc(c?(c.title||'?')[0]:'?')}</span>`;
+ const pt=$('#pthumb');pt.innerHTML=(TH?`<img src="${TH.url}" alt="Превью">`:'<span>Здесь будет превью</span>')+(VMETA?`<span class="dur">${fdur(VMETA.d)}</span>`:'');
+ $('#phash').innerHTML=HASH.slice(0,3).map(h=>'<span>#'+esc(h)+'</span>').join('');$('#footprev').textContent=$('#p-footer').value.trim()?'«'+$('#p-footer').value.trim().slice(0,70)+($('#p-footer').value.trim().length>70?'…':'')+'»':'Подвал задаётся в настройках канала ниже'}
+
+/* ---- хэштеги и теги ---- */
+const cleanHash=s=>s.replace(/^#+/,'').replace(/[\s#,]+/g,'').slice(0,50);
+const tagsLen=()=>TAGS.reduce((n,t)=>n+t.length+(/\s/.test(t)?2:0),0)+Math.max(0,TAGS.length-1);
+function drawChips(){const mk=(arr,box,inp,kind)=>{$(box).querySelectorAll('.chip').forEach(x=>x.remove());const i=$(inp);arr.forEach((t,k)=>{const s=document.createElement('span');s.className='chip';s.textContent=(kind==='h'?'#':'')+t;const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Убрать '+t);b.dataset.act='rm'+kind;b.dataset.i=k;s.append(b);$(box).insertBefore(s,i)})};
+ mk(HASH,'#hashbox','#hashin','h');mk(TAGS,'#tagbox','#tagin','t');counters();updatePreview()}
+function addChips(kind,raw){const parts=raw.split(/[,\n]+/).map(s=>s.trim()).filter(Boolean);for(const p of parts){if(kind==='h'){const h=cleanHash(p);if(h&&!HASH.some(x=>x.toLowerCase()===h.toLowerCase()))HASH.push(h)}else{const t=p.replace(/[<>]/g,'').slice(0,100);if(t&&!TAGS.includes(t))TAGS.push(t)}}drawChips()}
+
+/* ---- описание и проверки ---- */
+function fullDesc(){let d=$('#f-desc').value.trim();const foot=$('#f-footer').checked?$('#p-footer').value.trim():'';if(foot)d+=(d?'\n\n':'')+foot;const hs=HASH.filter(h=>!new RegExp('(^|\\s)#'+h.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\s|$)','i').test(d));if(hs.length)d+=(d?'\n\n':'')+hs.map(h=>'#'+h).join(' ');return d}
+function counters(){const t=$('#f-title').value,d=fullDesc(),tl=tagsLen();
+ const c1=$('#ct-title');c1.textContent=t.length+'/100';c1.classList.toggle('bad',t.length>100||/[<>]/.test(t));
+ const db_=bytes(d),c2=$('#ct-desc');c2.textContent=db_+'/5000 байт';c2.classList.toggle('bad',db_>5000||/[<>]/.test(d));
+ const c3=$('#ct-tags');c3.textContent=tl+'/500';c3.classList.toggle('bad',tl>500);
+ const c4=$('#ct-hash');c4.textContent=HASH.length?HASH.length+(HASH.length>15?' — больше 15, YouTube может проигнорировать все':''):'';c4.classList.toggle('bad',HASH.length>15);validate()}
+function problems(){const p=[],t=$('#f-title').value.trim(),d=fullDesc();
+ if(!SEL)p.push('выберите канал');else if(!tokOk(SEL))p.push('войдите в канал');if(!VID)p.push('добавьте видео');if(!t)p.push('впишите название');
+ if(t.length>100)p.push('название длиннее 100 символов');if(/[<>]/.test(t+d))p.push('уберите символы < и >');if(bytes(d)>5000)p.push('описание длиннее 5000 байт');if(tagsLen()>500)p.push('теги длиннее 500 символов');
+ if(val('priv')==='schedule'){const w=$('#f-when').value;if(!w)p.push('выберите время публикации');else if(new Date(w).getTime()<Date.now()+5*60000)p.push('время публикации должно быть в будущем')}return p}
+let DONE=false;
+function validate(){if(BUSY)return;const p=problems();$('#go').disabled=!!p.length;const c=chOf(SEL);if(DONE&&!VID)return;DONE=false;
+ $('#sum').textContent=p.length?'Осталось: '+p.join(', '):`${c?c.title+' · ':''}${isShort()?'Shorts · ':''}${({public:'Открытый',unlisted:'По ссылке',private:'Ограниченный',schedule:'По расписанию'})[val('priv')]} · ${val('kids')==='yes'?'для детей':'не для детей'}${$('#f-ai').checked?' · ИИ-контент':''}${TH?' · с превью':''}`}
+function onPriv(){$('#schedbox').hidden=val('priv')!=='schedule';validate()}
+
+/* ---- переводы ---- */
+function drawLocs(){$('#locs').innerHTML=LOCS.map((l,i)=>`<div class="loc"><select class="inp" data-loc="${i}" data-f="lang">${opt(LANGS.filter(x=>x[0]),l.lang)}</select><div style="display:grid;gap:6px"><input class="inp" data-loc="${i}" data-f="title" maxlength="100" placeholder="Название на этом языке" value="${esc(l.title)}"><textarea class="inp" data-loc="${i}" data-f="desc" placeholder="Описание на этом языке">${esc(l.desc)}</textarea></div><button class="btn" type="button" data-act="rmloc" data-i="${i}" aria-label="Убрать перевод">×</button></div>`).join('')}
+
+/* ---- загрузка ---- */
+function stepUI(list){const s=$('#steps');s.hidden=false;s.innerHTML=list.map(([n,c])=>`<span class="${c}">${esc(n)}</span>`).join('')}
+let STEPS=[];const setStep=(i,c)=>{STEPS[i][1]=c;stepUI(STEPS)};
+function bar(p,ok){const b=$('#prog');b.hidden=false;b.classList.toggle('ok',!!ok);b.firstElementChild.style.width=Math.max(0,Math.min(100,p))+'%'}
+function buildBody(){const pv=val('priv'),title=$('#f-title').value.trim(),lang=$('#f-lang').value,alang=$('#f-alang').value;
+ const body={snippet:{title,description:fullDesc(),categoryId:$('#f-cat').value||'27'},status:{privacyStatus:pv==='schedule'?'private':pv,selfDeclaredMadeForKids:val('kids')==='yes',containsSyntheticMedia:$('#f-ai').checked,embeddable:$('#f-embed').checked,publicStatsViewable:$('#f-stats').checked,license:$('#f-lic').value}};
+ if(TAGS.length)body.snippet.tags=TAGS.slice();if(lang)body.snippet.defaultLanguage=lang;if(alang)body.snippet.defaultAudioLanguage=alang;
+ if(pv==='schedule')body.status.publishAt=new Date($('#f-when').value).toISOString();
+ const rec=$('#f-rec').value;if(rec)body.recordingDetails={recordingDate:new Date(rec+'T12:00:00Z').toISOString()};
+ const locs=LOCS.filter(l=>l.lang&&(l.title.trim()||l.desc.trim()));if(locs.length&&lang){body.localizations={};locs.forEach(l=>{body.localizations[l.lang]={title:(l.title.trim()||title).slice(0,100),description:l.desc.trim()}})}
+ return body}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function putChunk(url,token,blob,start,total,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',url);x.setRequestHeader('Authorization','Bearer '+token);
+ if(blob)x.setRequestHeader('Content-Range',`bytes ${start}-${start+blob.size-1}/${total}`);else x.setRequestHeader('Content-Range',`bytes */${total}`);
+ x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(start+e.loaded)};x.onload=()=>ok(x);x.onerror=()=>no(new Error('network'));x.ontimeout=()=>no(new Error('timeout'));x.send(blob||null)})}
+const rangeEnd=x=>{const r=x.getResponseHeader('Range');const m=r&&r.match(/bytes=0-(\d+)/);return m?+m[1]+1:0};
+async function upload(){const p=problems();if(p.length){toast('Осталось: '+p.join(', '));return}
+ const c=chOf(SEL),tok=TOK[SEL],file=VID,body=buildBody(),parts=Object.keys(body).join(','),short=isShort();
+ BUSY=true;$('#go').disabled=true;$('#go').textContent='Загружаю…';
+ STEPS=[['1. Подготовка','now'],['2. Загрузка видео','' ],['3. Обработка YouTube',''],['4. Превью',TH?'':'done'],['5. Готово','']];if(!TH)STEPS[3][0]='4. Превью: нет';stepUI(STEPS);bar(0);
+ let vid=null;
+ try{
+  const init=await fetch(UP+'/videos?uploadType=resumable&part='+encodeURIComponent(parts),{method:'POST',headers:{Authorization:'Bearer '+tok.t,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Length':String(file.size),'X-Upload-Content-Type':file.type||'video/*'},body:JSON.stringify(body)});
+  if(!init.ok){let m='';try{const j=await init.json();m=j.error&&j.error.message}catch(e){}throw new Error(init.status===401?'Вход истёк, войдите в канал заново':(m||'YouTube ответил ошибкой '+init.status))}
+  const loc=init.headers.get('Location');if(!loc)throw new Error('YouTube не вернул адрес для загрузки');
+  setStep(0,'done');setStep(1,'now');
+  let off=0,tries=0,t0=Date.now();const total=file.size;
+  const onp=b=>{const pct=b/total*100,sp=b/Math.max(1,(Date.now()-t0)/1000),eta=sp>0?(total-b)/sp:0;bar(pct);$('#sum').textContent=`Загружено ${pct.toFixed(1)}% · ${fsize(b)} из ${fsize(total)} · ${fsize(sp)}/с · осталось ~${fdur(eta)}`};
+  while(true){const end=Math.min(off+CHUNK,total);let x;
+   try{x=await putChunk(loc,tok.t,file.slice(off,end),off,total,onp)}catch(e){x=null}
+   if(x&&(x.status===200||x.status===201)){vid=JSON.parse(x.responseText);break}
+   if(x&&x.status===308){off=rangeEnd(x)||end;tries=0;continue}
+   if(x&&x.status===401)throw new Error('Вход истёк во время загрузки. Войдите заново и запустите снова');
+   if(x&&x.status>=400&&x.status<500){let m='';try{m=JSON.parse(x.responseText).error.message}catch(e){}throw new Error(m||'YouTube отклонил загрузку ('+x.status+')')}
+   if(++tries>8)throw new Error('Связь рвётся. Проверьте интернет и запустите снова');
+   $('#sum').textContent='Связь прервалась, продолжаю с того же места…';await sleep(Math.min(30000,1000*2**tries));
+   try{const q=await putChunk(loc,tok.t,null,0,total);if(q.status===200||q.status===201){vid=JSON.parse(q.responseText);break}if(q.status===308)off=rangeEnd(q)}catch(e){}}
+  bar(100);setStep(1,'done');setStep(2,'now');
+  const id=vid.id,link='https://youtu.be/'+id;
+  await db.collection('tasks').doc('ytu_'+id).set({kind:'ytupload',status:'asset',title:body.snippet.title,ytId:id,ch:SEL,chTitle:c?c.title:'',privacy:body.status.privacyStatus,publishAt:body.status.publishAt||'',short,by:me,at:Date.now(),thumbDone:false}).catch(()=>{});
+  window.onbeforeunload=null;
+  let processed=false;for(let i=0;i<60;i++){try{const j=await api('GET',YT+'/videos?part=processingDetails,status&id='+id,null,tok.t);const pd=j.items&&j.items[0]&&j.items[0].processingDetails;const ps=pd&&pd.processingStatus;$('#sum').textContent='YouTube обрабатывает видео'+(pd&&pd.processingProgress&&pd.processingProgress.partsTotal?` · ${Math.round(pd.processingProgress.partsProcessed/pd.processingProgress.partsTotal*100)}%`:'')+'… Можно не ждать: видео уже загружено.';if(ps==='succeeded'){processed=true;break}if(ps==='failed'||ps==='terminated')throw new Error('YouTube не смог обработать файл');if((!TH||!short)&&i>=1)break}catch(e){if(e.message&&e.message.includes('обработать'))throw e}await sleep(10000)}
+  setStep(2,processed?'done':'');
+  if(TH){setStep(3,'now');try{await api('POST',UP+'/thumbnails/set?videoId='+id,TH.blob,tok.t,{'Content-Type':TH.blob.type||'image/jpeg'});setStep(3,'done');db.collection('tasks').doc('ytu_'+id).update({thumbDone:true}).catch(()=>{})}
+   catch(e){setStep(3,'err');toast(e.status===403?'Превью не поставилось: подтвердите номер телефона канала (YouTube → средний уровень функций)':e.status===429?'YouTube временно ограничил смену превью, поставьте его в Studio':'Превью не поставилось: '+e.message)}}
+  setStep(4,'done');bar(100,true);$('#sum').innerHTML=`Готово: <a href="${link}" target="_blank" rel="noopener">${link}</a> · <a href="https://studio.youtube.com/video/${id}/edit" target="_blank" rel="noopener">открыть в Studio</a>`;toast('Видео загружено');DONE=true;
+  VID=null;VMETA=null;TH=null;$('#vdrop').classList.remove('has');$('#tdrop').classList.remove('has');$('#vtxt').textContent='Перетащите следующий файл или нажмите, чтобы выбрать';$('#ttxt').textContent='Перетащите, вставьте Ctrl+V или выберите картинку';$('#vfacts').innerHTML='';$('#f-title').value='';$('#f-desc').value='';LOCS=[];drawLocs();counters();updatePreview()}
+ catch(e){const i=STEPS.findIndex(s=>s[1]==='now');if(i>=0)setStep(i,'err');$('#sum').textContent='Ошибка: '+e.message;toast(e.message);if(/Вход истёк/.test(e.message)){delete TOK[SEL];saveTok();renderChans()}}
+ finally{BUSY=false;window.onbeforeunload=null;$('#go').textContent='Загрузить на YouTube';validate()}}
+
+/* ---- журнал ---- */
+function renderLog(){const el=$('#log');if(!LOG.length){el.innerHTML='<div class="empty">Здесь появятся загруженные ролики.</div>';return}
+ el.innerHTML=LOG.slice(0,30).map(l=>{const id=/^[\w-]{6,20}$/.test(l.ytId||'')?l.ytId:'';const when=l.at?new Date(l.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  return `<div class="lrow">${id?`<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy">`:'<span></span>'}<div><b>${esc(l.title)}</b><span class="sub">${esc(l.chTitle||'')} · ${esc(when)} · ${l.publishAt?'выйдет '+esc(new Date(l.publishAt).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):({public:'открытый',unlisted:'по ссылке',private:'ограниченный'})[l.privacy]||''}${l.short?' · Shorts':''}${l.thumbDone===false?' · без своего превью':''}</span></div>${id?`<a class="btn mini" href="https://studio.youtube.com/video/${id}/edit" target="_blank" rel="noopener">Studio</a>`:''}</div>`}).join('')}
+
+/* ---- события ---- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='connect')connect();else if(a==='login')connect(id);else if(a==='pick'){if(id!==SEL)APPLIED='';selectCh(id);if(!tokOk(id))toast('Чтобы загружать, нажмите «Войти»');else loadCats()}
+ else if(a==='rmh'){HASH.splice(+b.dataset.i,1);drawChips()}else if(a==='rmt'){TAGS.splice(+b.dataset.i,1);drawChips()}
+ else if(a==='addloc'){LOCS.push({lang:$('#f-lang').value==='en'?'ru':'en',title:'',desc:''});drawLocs()}else if(a==='rmloc'){LOCS.splice(+b.dataset.i,1);drawLocs()}
+ else if(a==='savepreset'){if(!SEL){toast('Сначала выберите канал');return}db.collection('tasks').doc('yt_'+SEL).set({preset:collectPreset()},{merge:true}).then(()=>toast('Настройки канала сохранены для всей команды')).catch(()=>toast('Не удалось сохранить'))}
+ else if(a==='upload'){window.onbeforeunload=()=>'Идёт загрузка видео';upload()}});
+for(const [d,f,fn] of [['#vdrop','#vfile',()=>takeVideo($('#vfile').files[0])],['#tdrop','#tfile',()=>takeThumb($('#tfile').files[0])]]){const D=$(d);
+ D.addEventListener('click',e=>{if(e.target.tagName!=='INPUT')$(f).click()});D.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(f).click()}});
+ $(f).addEventListener('change',fn);D.addEventListener('dragover',e=>{e.preventDefault();D.classList.add('over')});D.addEventListener('dragleave',()=>D.classList.remove('over'));
+ D.addEventListener('drop',e=>{e.preventDefault();D.classList.remove('over');const x=e.dataTransfer.files[0];if(d==='#vdrop')takeVideo(x);else takeThumb(x)})}
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\/(jpeg|png)$/.test(x.type));if(f){e.preventDefault();takeThumb(f)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.loc!==undefined){LOCS[+t.dataset.loc][t.dataset.f]=t.value;return}if(['f-title','f-desc','p-footer','f-when'].includes(t.id)){counters();updatePreview()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.loc!==undefined){LOCS[+t.dataset.loc][t.dataset.f]=t.value;return}if(t.name==='priv')onPriv();else{counters()}});
+for(const [inp,kind] of [['#hashin','h'],['#tagin','t']]){const I=$(inp);I.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();if(I.value.trim()){addChips(kind,I.value);I.value=''}}else if(e.key==='Backspace'&&!I.value){const arr=kind==='h'?HASH:TAGS;if(arr.length){arr.pop();drawChips()}}});
+ I.addEventListener('blur',()=>{if(I.value.trim()){addChips(kind,I.value);I.value=''}});I.addEventListener('paste',e=>{const t=e.clipboardData.getData('text');if(/[,\n]/.test(t)){e.preventDefault();addChips(kind,t)}})}
+setInterval(()=>{if(!BUSY){renderChans();validate()}},60000);
+
+/* ---- запуск ---- */
+$('#f-cat').innerHTML=opt(CATS,'27');$('#f-lang').innerHTML=opt(LANGS,'en');$('#f-alang').innerHTML=opt(LANGS,'en');
+$('#setup').hidden=!!GOOGLE_CLIENT_ID;$('#addch').disabled=!GOOGLE_CLIENT_ID;
+const mn=new Date(Date.now()+15*60000);mn.setSeconds(0,0);const pad=n=>String(n).padStart(2,'0');$('#f-when').min=`${mn.getFullYear()}-${pad(mn.getMonth()+1)}-${pad(mn.getDate())}T${pad(mn.getHours())}:${pad(mn.getMinutes())}`;
+renderChans();renderLog();drawLocs();counters();updatePreview();
+if(window.firebase)startDb();
+}
+</script></body></html>
