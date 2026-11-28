@@ -134,6 +134,9 @@ textarea.inp{min-height:84px;resize:vertical}
 .alert.calm{background:var(--ink);color:var(--bg)}
 .ap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .ap b{font-weight:800}
+.ap .ax{background:transparent;color:inherit;border:1px solid currentColor;opacity:.8;min-width:36px;padding:0 10px;justify-content:center;margin-left:auto;font-size:22px;line-height:1}
+.ap .ax:hover{opacity:1}
+.ap .axall{margin-left:auto}
 .ap button,.ap .abtn{background:#fff;color:#111;border:0;border-radius:20px;padding:6px 12px;min-height:36px;font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
 .card.fire{border-color:var(--red);box-shadow:0 0 0 2px var(--red),0 0 16px 2px color-mix(in srgb,var(--red) 50%,transparent);animation:glow 1.6s ease-in-out infinite}
 .card.hot{border-color:#ff8a00;box-shadow:0 0 0 2px #ff8a00,0 0 14px color-mix(in srgb,#ff8a00 40%,transparent)}
@@ -542,14 +545,16 @@ function renderCalls(){const c=S.calls||DEF_CALLS,nx=nextCall(),link=safeLink(c.
  $('#calls').innerHTML=`<div class="callbox"><div class="next"><span>Следующий созвон</span><span class="big">${nx?hm(nx):'—'}</span><span>${nx?esc(dayWordD(nx))+', '+inTxt(nx):''}</span>${link?`<a class="btn join" href="${esc(link)}" target="_blank" rel="noopener">Зайти в звонок</a>`:'<span class="sub2">Ссылку на звонок можно добавить справа</span>'}</div>
  <section class="pcard"><h2>Регулярный созвон</h2><div class="grid2"><label>Время<input class="inp" type="time" id="c-time" value="${esc(c.time||'20:00')}"></label><label>Как часто<select class="inp" id="c-every">${opt([[1,'Каждый день'],[2,'Раз в 2 дня']],c.every||1)}</select></label></div>
  <label>Ссылка на звонок<input class="inp" id="c-link" value="${esc(c.link||'')}" placeholder="https://meet.google.com/…"></label><div><button class="btn primary" data-act="callsave">Сохранить</button></div></section></div>`+poll}
+let DISM=st('studio-dism')||{};
 function renderAlert(){const el=$('#alert');const m=P(me);let parts=[],fire=false;
- if(m){const my=S.tasks.filter(t=>has(t,me)&&heat(t));fire=my.some(t=>late(t));
-  if(my.length)parts.push(`<b>${esc(m.name)}, ${my.length} ${plural(my.length,['задача горит','задачи горят','задач горят'])}!</b>`+my.slice(0,3).map(t=>`<button data-act="open" data-id="${esc(t.id)}">${esc(short(t.title))}</button>`).join(''))}
- if(m){const ut=unreadTasks();if(ut.length){const n=ut.reduce((s,t)=>s+unread(t).length,0);parts.push(`<b>${n} ${plural(n,['новый комментарий','новых комментария','новых комментариев'])}</b>`+ut.slice(0,3).map(t=>{const c=unread(t).slice(-1)[0],p=P(c.by);return `<button data-act="open" data-id="${esc(t.id)}">${esc(p?p.name:'')}: ${esc(short(t.title))}</button>`}).join(''))}}
- const nx=nextCall();if(nx&&nx-Date.now()<90*60000)parts.push(`<b>Созвон ${esc(inTxt(nx))}</b>`+(safeLink((S.calls||{}).link)?`<a class="abtn" href="${esc(safeLink(S.calls.link))}" target="_blank" rel="noopener">Зайти</a>`:''));
- if(m&&pollActive()&&!answers()[me])parts.push(`<b>Ответь, когда тебе удобно созвониться</b><button data-act="pollopen">Ответить</button>`);
- if(parts.length&&'Notification' in window&&Notification.permission==='default')parts.push('<button data-act="notif">Включить уведомления</button>');
- el.innerHTML=parts.map(p=>`<span class="ap">${p}</span>`).join('');el.hidden=!parts.length;el.className='alert band'+(fire?'':' calm');
+ const push=(k,sig,html,isFire)=>{if(DISM[k]===sig)return;if(isFire)fire=true;parts.push({k,sig,html})};
+ if(m){const my=S.tasks.filter(t=>has(t,me)&&heat(t));
+  if(my.length)push('hot',TODAY+'|'+my.map(t=>t.id+':'+heat(t)).sort().join(','),`<b>${esc(m.name)}, ${my.length} ${plural(my.length,['задача горит','задачи горят','задач горят'])}!</b>`+my.slice(0,3).map(t=>`<button data-act="open" data-id="${esc(t.id)}">${esc(short(t.title))}</button>`).join(''),my.some(t=>late(t)))}
+ if(m){const ut=unreadTasks();if(ut.length){const n=ut.reduce((s,t)=>s+unread(t).length,0);push('cmt',ut.map(t=>t.id+':'+unread(t).map(c=>c.at).join('.')).sort().join(','),`<b>${n} ${plural(n,['новый комментарий','новых комментария','новых комментариев'])}</b>`+ut.slice(0,3).map(t=>{const c=unread(t).slice(-1)[0],p=P(c.by);return `<button data-act="open" data-id="${esc(t.id)}">${esc(p?p.name:'')}: ${esc(short(t.title))}</button>`}).join(''))}}
+ const nx=nextCall();if(nx&&nx-Date.now()<90*60000)push('call',String(nx),`<b>Созвон ${esc(inTxt(nx))}</b>`+(safeLink((S.calls||{}).link)?`<a class="abtn" href="${esc(safeLink(S.calls.link))}" target="_blank" rel="noopener">Зайти</a>`:''));
+ if(m&&pollActive()&&!answers()[me])push('poll',String(S.poll&&S.poll.id||'p'),`<b>Ответь, когда тебе удобно созвониться</b><button data-act="pollopen">Ответить</button>`);
+ if(parts.length&&'Notification' in window&&Notification.permission==='default')push('notif','x','<button data-act="notif">Включить уведомления в браузере</button>');
+ el.innerHTML=parts.map(p=>`<span class="ap">${p.html}<button class="ax" data-act="dism" data-k="${p.k}" data-s="${esc(p.sig)}" aria-label="Закрыть уведомление" title="Закрыть">×</button></span>`).join('')+(parts.length>1?`<span class="ap"><button class="axall" data-act="dismall">Закрыть все</button></span>`:'');el.hidden=!parts.length;el.className='alert band'+(fire?'':' calm');
  const n=m?S.tasks.filter(t=>has(t,me)&&heat(t)).length+unreadTasks().length:0;document.title=(n?`(${n}) `:'')+'Доска студии'}
 function notifyCheck(){if(!('Notification' in window)||Notification.permission!=='granted'||!me)return;const sent=st('studio-sent')||{},k=x=>x+'|'+TODAY,now=Date.now();
  S.tasks.filter(t=>has(t,me)&&t.due&&t.status!=='done').forEach(t=>{const ms=dueAt(t)-now;if(ms<3*3600e3&&!sent[k(t.id)]){sent[k(t.id)]=1;try{new Notification(ms<0?'Йоу, задача просрочена':'Скоро дедлайн',{body:t.title})}catch(e){}}});
@@ -918,6 +923,8 @@ else if(a==='polllater'){if(S.poll)st('studio-poll-skip',S.poll.id+TODAY);close(
 else if(a==='pollopen'){if(!me||!P(me)){pickMe();return}openPoll()}
 else if(a==='pollnew'){modal(`<div class="wrap"><div class="mh"><h2>Новый опрос</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div><p class="sub">Старые ответы удалятся. Каждый увидит опрос при входе на сайт.</p><label>Вопрос<input class="inp" id="np-title" value="Когда удобно созвониться?"></label><div class="grid2"><label>С какого дня<input class="inp" type="date" id="np-from" value="${TODAY}"></label><label>Сколько дней<select class="inp" id="np-n">${opt([[1,'1 день'],[2,'2 дня'],[3,'3 дня'],[5,'5 дней'],[7,'Неделя']],3)}</select></label></div><div class="acts"><button class="btn primary" data-act="pollcreate">Запустить опрос</button><button class="btn" data-act="close">Отмена</button></div></div>`)}
 else if(a==='pollcreate'){const f=g('np-from')||TODAY,n=+g('np-n')||3,ds=[];for(let i=0;i<n;i++){const d=new Date(f+'T12:00:00');d.setDate(d.getDate()+i);ds.push(ymd(d))}setPoll({id:'p'+Date.now(),title:g('np-title').trim()||'Когда удобно созвониться?',days:ds,slots:SLOTS,answers:{}});close();toast('Опрос запущен');pollAsked=false;maybePoll()}
+else if(a==='dism'){DISM[b.dataset.k]=b.dataset.s;st('studio-dism',DISM);renderAlert()}
+else if(a==='dismall'){document.querySelectorAll('#alert [data-act=dism]').forEach(x=>DISM[x.dataset.k]=x.dataset.s);st('studio-dism',DISM);renderAlert()}
 else if(a==='notif'){Notification.requestPermission().then(p=>{toast(p==='granted'?'Уведомления включены. Они приходят, пока сайт открыт':'Уведомления не разрешены в браузере');renderAlert()})}
 
 else if(a==='channels'){if(canEdit())openChannels()}
