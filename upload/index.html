@@ -131,7 +131,24 @@ legend{font-weight:800;padding:0 6px;font-size:15px}
 <section class="panel">
 <div class="ph"><h2>Каналы</h2><button class="btn" id="addch" data-act="connect">+ Подключить канал</button></div>
 <div id="chans" class="chans"></div>
-<p class="note">Вход действует около часа, потом страница попросит войти ещё раз. Пароли и ключи сайт не хранит: вход идёт через окно Google.</p>
+<p class="note">Google выдаёт вход на час. Потом он продлевается сам при нажатии «Загрузить» или «Сохранить»: окно Google мигнёт и закроется. Пароли и ключи сайт не хранит.</p>
+</section>
+
+<section class="panel" id="prof" hidden>
+<details id="profd"><summary class="ph" style="cursor:pointer"><h2 style="display:inline">Профиль канала</h2><span class="sub" id="prof-ch"></span><span class="sub">· описание, ключевые слова, страна, трейлер</span></summary>
+<div style="display:grid;gap:12px;margin-top:12px">
+<div class="panel warnbox" style="gap:6px"><b>Название и @handle</b><p class="note" style="color:var(--ink)">YouTube не даёт менять их через API: Google отклоняет такие запросы. Меняются только в Studio → Настройка канала → Основные сведения. Handle можно менять не чаще 2 раз за 14 дней.</p><a class="btn mini" id="prof-studio" target="_blank" rel="noopener" style="justify-self:start">Открыть в Studio ↗</a></div>
+<p class="note" id="prof-msg"></p>
+<label><span class="lab">Описание канала <span class="cnt" id="ct-pdesc">0/1000</span></span><textarea class="inp" id="pr-desc" maxlength="1000" placeholder="О чём канал, как часто выходят видео"></textarea></label>
+<label><span class="lab">Ключевые слова канала <span class="cnt" id="ct-pkw">0/500</span></span><input class="inp" id="pr-kw" placeholder="через запятую: history, facts, unique history"></label>
+<div class="g3">
+<label>Страна канала<select class="inp" id="pr-country"></select></label>
+<label>Язык канала<select class="inp" id="pr-lang"></select></label>
+<label>Трейлер для неподписанных<input class="inp" id="pr-trailer" placeholder="ссылка или ID видео"></label>
+</div>
+<div><span class="lab">Аудитория канала по умолчанию</span><div class="seg"><label><input type="radio" name="pkids" value="no">Не для детей</label><label><input type="radio" name="pkids" value="yes">Для детей</label></div></div>
+<div class="sendrow"><button class="btn primary" data-act="profsave" id="prof-save">Сохранить на YouTube</button><button class="btn" data-act="profload">Обновить из YouTube</button></div>
+</div></details>
 </section>
 
 <section class="panel" id="form">
@@ -220,7 +237,9 @@ const FIREBASE_CONFIG = {
   appId: "1:197367362452:web:4c07e31b48ef046b089581"
 };
 {
-const SCOPES='https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly openid email';
+const SCOPES='https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl openid email';
+const EDIT_SCOPE='https://www.googleapis.com/auth/youtube.force-ssl';
+const COUNTRIES=[['','Не указана'],['KG','Кыргызстан'],['KZ','Казахстан'],['RU','Россия'],['UZ','Узбекистан'],['US','США'],['GB','Великобритания'],['CA','Канада'],['AU','Австралия'],['DE','Германия'],['TR','Турция'],['AE','ОАЭ'],['IN','Индия']];
 const YT='https://www.googleapis.com/youtube/v3',UP='https://www.googleapis.com/upload/youtube/v3';
 const CHUNK=32*1024*1024;
 const LANGS=[['','Не указан'],['en','Английский'],['ru','Русский'],['ky','Кыргызский'],['kk','Казахский'],['uz','Узбекский'],['es','Испанский'],['pt','Португальский'],['de','Немецкий'],['fr','Французский'],['tr','Турецкий'],['ar','Арабский'],['hi','Хинди'],['id','Индонезийский'],['ja','Японский'],['ko','Корейский'],['zh-Hans','Китайский']];
@@ -255,13 +274,13 @@ function connect(expect,silent,done){if(!GOOGLE_CLIENT_ID){toast('Сначала
   if(!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/youtube.upload')){toast('Нужно разрешить загрузку видео: отметьте все галочки в окне Google');if(done)done(false);return}
   try{const j=await api('GET',YT+'/channels?part=snippet&mine=true',null,r.access_token);const c=j.items&&j.items[0];
    if(!c){toast('У выбранного аккаунта нет YouTube-канала. В окне Google выберите сам канал');if(done)done(false);return}
-   TOK[c.id]={t:r.access_token,exp:Date.now()+((+r.expires_in||3600)-120)*1000};
+   TOK[c.id]={t:r.access_token,exp:Date.now()+((+r.expires_in||3600)-120)*1000,edit:google.accounts.oauth2.hasGrantedAllScopes(r,EDIT_SCOPE)};
    try{const u=await api('GET','https://openidconnect.googleapis.com/v1/userinfo',null,r.access_token);if(u&&(u.email||u.sub))HINT[c.id]=u.email||u.sub}catch(e){}
    saveTok();if(silent&&expect===c.id){renderChans();validate();if(done)done(true);return}
    const sn=c.snippet||{},th=(sn.thumbnails&&(sn.thumbnails.medium||sn.thumbnails.default)||{}).url||'';
    await db.collection('tasks').doc('yt_'+c.id).set({kind:'ytchannel',status:'asset',title:sn.title||'Канал',ytId:c.id,handle:sn.customUrl||'',thumb:/^https:\/\//.test(th)?th:'',lastBy:me,at:Date.now()},{merge:true});
    if(expect&&expect!==c.id)toast('Вы вошли в другой канал: '+(sn.title||''));else toast('Канал «'+(sn.title||'')+'» подключён');
-   selectCh(c.id);loadCats();if(done)done(expect?expect===c.id:true)}catch(e){toast('Не удалось получить канал: '+e.message);if(done)done(false)}}});
+   PROF.id='';selectCh(c.id);loadCats();if(done)done(expect?expect===c.id:true)}catch(e){toast('Не удалось получить канал: '+e.message);if(done)done(false)}}});
  tc.requestAccessToken(silent&&HINT[expect]?{prompt:'',login_hint:HINT[expect]}:{})}
 const renew=id=>new Promise(ok=>connect(id,true,ok));
 
@@ -271,7 +290,7 @@ function renderChans(){const el=$('#chans');if(!CH.length){el.innerHTML='<div cl
  <span class="st ${ok||canRenew(c.ytId)?'ok':'off'}">${ok?'Вход выполнен':canRenew(c.ytId)?'Подключён · продлится сам':'Нужно войти'}${c.handle?' · '+esc(c.handle):''}</span>
  <div class="acts"><button class="btn mini" data-act="pick" data-id="${esc(c.ytId)}">${SEL===c.ytId?'Выбран':'Выбрать'}</button><button class="btn mini" data-act="login" data-id="${esc(c.ytId)}">${ok?'Войти заново':'Войти'}</button><a class="btn mini" href="https://studio.youtube.com/channel/${esc(c.ytId)}" target="_blank" rel="noopener">Studio</a></div></div>`}).join('')}
 let APPLIED='';
-function selectCh(id){SEL=id;st('up-sel',id);const c=chOf(id);renderChans();if(c){$('#forch').textContent='Канал: '+c.title;if(APPLIED!==id){APPLIED=id;applyPreset(c.preset||{})}}updatePreview();validate()}
+function selectCh(id){const changed=PROF.id!==id;SEL=id;st('up-sel',id);const c=chOf(id);renderChans();if(changed)showProf();if(c){$('#forch').textContent='Канал: '+c.title;if(APPLIED!==id){APPLIED=id;applyPreset(c.preset||{})}}updatePreview();validate()}
 function collectPreset(){return{privacy:val('priv'),kids:val('kids'),ai:$('#f-ai').checked,cat:$('#f-cat').value,lang:$('#f-lang').value,alang:$('#f-alang').value,lic:$('#f-lic').value,embed:$('#f-embed').checked,stats:$('#f-stats').checked,footer:$('#p-footer').value,hash:HASH.slice(),tags:TAGS.slice()}}
 function applyPreset(p){setVal('priv',p.privacy||'public');setVal('kids',p.kids||'no');$('#f-ai').checked=!!p.ai;if(p.cat)ensureCat(p.cat);$('#f-cat').value=p.cat||'27';$('#f-lang').value=p.lang||'en';$('#f-alang').value=p.alang||p.lang||'en';$('#f-lic').value=p.lic||'youtube';$('#f-embed').checked=p.embed!==false;$('#f-stats').checked=p.stats!==false;$('#p-footer').value=p.footer||'';HASH=(p.hash||[]).slice();TAGS=(p.tags||[]).slice();drawChips();onPriv();counters();updatePreview()}
 const val=n=>{const r=document.querySelector(`input[name=${n}]:checked`);return r?r.value:''};
@@ -385,11 +404,45 @@ function renderLog(){const el=$('#log');if(!LOG.length){el.innerHTML='<div class
  el.innerHTML=LOG.slice(0,30).map(l=>{const id=/^[\w-]{6,20}$/.test(l.ytId||'')?l.ytId:'';const when=l.at?new Date(l.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   return `<div class="lrow">${id?`<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy">`:'<span></span>'}<div><b>${esc(l.title)}</b><span class="sub">${esc(l.chTitle||'')} · ${esc(when)} · ${l.publishAt?'выйдет '+esc(new Date(l.publishAt).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):({public:'открытый',unlisted:'по ссылке',private:'ограниченный'})[l.privacy]||''}${l.short?' · Shorts':''}${l.thumbDone===false?' · без своего превью':''}</span></div>${id?`<a class="btn mini" href="https://studio.youtube.com/video/${id}/edit" target="_blank" rel="noopener">Studio</a>`:''}</div>`}).join('')}
 
+/* ---- профиль канала ---- */
+let PROF={id:'',bs:null,kids:null};
+const kwSplit=s=>{const out=[];const re=/"([^"]+)"|(\S+)/g;let m;while((m=re.exec(s||'')))out.push(m[1]||m[2]);return out};
+const kwJoin=arr=>arr.map(k=>k.replace(/"/g,'').trim()).filter(Boolean).map(k=>/\s/.test(k)?'"'+k+'"':k).join(' ');
+const kwFromInput=()=>$('#pr-kw').value.split(',').map(x=>x.trim()).filter(Boolean);
+const vidId=s=>{s=(s||'').trim();const m=s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(s)?s:'')};
+function profCounters(){$('#ct-pdesc').textContent=$('#pr-desc').value.length+'/1000';const kl=kwJoin(kwFromInput()).length,c=$('#ct-pkw');c.textContent=kl+'/500';c.classList.toggle('bad',kl>500)}
+function profMsg(m,bad){const el=$('#prof-msg');el.textContent=m||'';el.style.color=bad?'var(--red)':''}
+function showProf(){const c=chOf(SEL),box=$('#prof');if(!c){box.hidden=true;return}box.hidden=false;PROF={id:SEL,bs:null,kids:null};
+ $('#prof-ch').textContent=c.title+(c.handle?' · '+c.handle:'');$('#prof-studio').href='https://studio.youtube.com/channel/'+encodeURIComponent(c.ytId)+'/editing/details';
+ ['#pr-desc','#pr-kw','#pr-trailer'].forEach(x=>$(x).value='');document.querySelectorAll('input[name=pkids]').forEach(r=>r.checked=false);profCounters();
+ if($('#profd').open&&tokOk(SEL)&&TOK[SEL].edit)loadProf();else profMsg(TOK[SEL]&&tokOk(SEL)&&!TOK[SEL].edit?'Чтобы менять профиль, нажмите «Войти заново» у канала и разрешите управление каналом.':'Нажмите «Обновить из YouTube», чтобы загрузить текущие данные канала.')}
+async function ensureEdit(){if(!tokOk(SEL)||TOK[SEL].exp-Date.now()<5*60000){if(!canRenew(SEL)){profMsg('Сначала войдите в канал',true);return false}profMsg('Продлеваю вход…');if(!(await renew(SEL))||!tokOk(SEL)){profMsg('Не удалось продлить вход: нажмите «Войти» у канала',true);return false}}
+ if(!TOK[SEL].edit){profMsg('Нет разрешения на управление каналом. Нажмите «Войти заново» у канала и отметьте все галочки.',true);return false}return true}
+async function loadProf(){const id=SEL;if(!(await ensureEdit()))return;profMsg('Загружаю данные канала…');
+ try{const j=await api('GET',YT+'/channels?part=brandingSettings,status&id='+encodeURIComponent(id),null,TOK[id].t);const it=j.items&&j.items[0];if(!it)throw new Error('канал не найден');if(SEL!==id)return;
+  const ch=(it.brandingSettings&&it.brandingSettings.channel)||{};PROF={id,bs:it.brandingSettings||{},kids:it.status?!!it.status.selfDeclaredMadeForKids:null};
+  $('#pr-desc').value=ch.description||'';$('#pr-kw').value=kwSplit(ch.keywords).join(', ');$('#pr-country').value=ch.country||'';ensureLang(ch.defaultLanguage||'');$('#pr-lang').value=ch.defaultLanguage||'';$('#pr-trailer').value=ch.unsubscribedTrailer||'';
+  document.querySelectorAll('input[name=pkids]').forEach(r=>r.checked=PROF.kids!==null&&r.value===(PROF.kids?'yes':'no'));profCounters();profMsg('Данные загружены из YouTube')}
+ catch(e){profMsg(e.status===403?'YouTube не дал прочитать настройки: нажмите «Войти заново» у канала и разрешите управление каналом.':'Не удалось загрузить: '+e.message,true)}}
+function ensureLang(v){const el=$('#pr-lang');if(v&&!LANGS.some(l=>l[0]===v))el.insertAdjacentHTML('beforeend',`<option value="${esc(v)}">${esc(v)}</option>`)}
+async function saveProf(){const id=SEL;if(!PROF.bs||PROF.id!==id){profMsg('Сначала нажмите «Обновить из YouTube»',true);return}
+ const desc=$('#pr-desc').value.trim(),kw=kwJoin(kwFromInput()),tr=$('#pr-trailer').value.trim(),trId=vidId(tr);
+ if(desc.length>1000){profMsg('Описание длиннее 1000 символов',true);return}if(/[<>]/.test(desc+kw)){profMsg('Уберите символы < и >',true);return}if(kw.length>500){profMsg('Ключевые слова длиннее 500 символов',true);return}if(tr&&!trId){profMsg('Трейлер: вставьте ссылку на видео YouTube',true);return}
+ if(!(await ensureEdit()))return;const b=$('#prof-save');b.disabled=true;b.textContent='Сохраняю…';profMsg('');
+ try{const bs={channel:Object.assign({},(PROF.bs&&PROF.bs.channel)||{})};const ch=bs.channel;
+  ch.description=desc;ch.keywords=kw;const cn=$('#pr-country').value,ln=$('#pr-lang').value;if(cn)ch.country=cn;else delete ch.country;if(ln)ch.defaultLanguage=ln;else delete ch.defaultLanguage;if(trId)ch.unsubscribedTrailer=trId;else delete ch.unsubscribedTrailer;
+  await api('PUT',YT+'/channels?part=brandingSettings',{id,brandingSettings:bs},TOK[id].t);PROF.bs=bs;
+  const k=val('pkids');let kidsNote='';if(k&&(k==='yes')!==PROF.kids){try{await api('PUT',YT+'/channels?part=status',{id,status:{selfDeclaredMadeForKids:k==='yes'}},TOK[id].t);PROF.kids=k==='yes'}catch(e){kidsNote=' Аудиторию YouTube не принял ('+e.message+'): поменяйте её в Studio → Настройки → Канал → Расширенные.'}}
+  db.collection('tasks').doc('yt_'+id).set({profileAt:Date.now(),profileBy:me},{merge:true}).catch(()=>{});
+  profMsg('Сохранено на YouTube. На канале изменения видны через несколько минут.'+kidsNote,!!kidsNote);toast('Профиль канала сохранён')}
+ catch(e){profMsg('YouTube не принял изменения: '+e.message,true)}finally{b.disabled=false;b.textContent='Сохранить на YouTube'}}
+
 /* ---- события ---- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='connect')connect();else if(a==='login')connect(id);else if(a==='pick'){if(id!==SEL)APPLIED='';selectCh(id);if(!tokOk(id)&&!canRenew(id))toast('Чтобы загружать, нажмите «Войти»');else if(tokOk(id))loadCats()}
  else if(a==='rmh'){HASH.splice(+b.dataset.i,1);drawChips()}else if(a==='rmt'){TAGS.splice(+b.dataset.i,1);drawChips()}
  else if(a==='addloc'){LOCS.push({lang:$('#f-lang').value==='en'?'ru':'en',title:'',desc:''});drawLocs()}else if(a==='rmloc'){LOCS.splice(+b.dataset.i,1);drawLocs()}
+ else if(a==='profload')loadProf();else if(a==='profsave')saveProf();
  else if(a==='savepreset'){if(!SEL){toast('Сначала выберите канал');return}db.collection('tasks').doc('yt_'+SEL).set({preset:collectPreset()},{merge:true}).then(()=>toast('Настройки канала сохранены для всей команды')).catch(()=>toast('Не удалось сохранить'))}
  else if(a==='upload'){window.onbeforeunload=()=>'Идёт загрузка видео';upload()}});
 for(const [d,f,fn] of [['#vdrop','#vfile',()=>takeVideo($('#vfile').files[0])],['#tdrop','#tfile',()=>takeThumb($('#tfile').files[0])]]){const D=$(d);
@@ -397,14 +450,14 @@ for(const [d,f,fn] of [['#vdrop','#vfile',()=>takeVideo($('#vfile').files[0])],[
  $(f).addEventListener('change',fn);D.addEventListener('dragover',e=>{e.preventDefault();D.classList.add('over')});D.addEventListener('dragleave',()=>D.classList.remove('over'));
  D.addEventListener('drop',e=>{e.preventDefault();D.classList.remove('over');const x=e.dataTransfer.files[0];if(d==='#vdrop')takeVideo(x);else takeThumb(x)})}
 document.addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\/(jpeg|png)$/.test(x.type));if(f){e.preventDefault();takeThumb(f)}});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.loc!==undefined){LOCS[+t.dataset.loc][t.dataset.f]=t.value;return}if(['f-title','f-desc','p-footer','f-when'].includes(t.id)){counters();updatePreview()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.loc!==undefined){LOCS[+t.dataset.loc][t.dataset.f]=t.value;return}if(['f-title','f-desc','p-footer','f-when'].includes(t.id)){counters();updatePreview()}if(t.id==='pr-desc'||t.id==='pr-kw')profCounters()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.loc!==undefined){LOCS[+t.dataset.loc][t.dataset.f]=t.value;return}if(t.name==='priv')onPriv();else{counters()}});
 for(const [inp,kind] of [['#hashin','h'],['#tagin','t']]){const I=$(inp);I.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();if(I.value.trim()){addChips(kind,I.value);I.value=''}}else if(e.key==='Backspace'&&!I.value){const arr=kind==='h'?HASH:TAGS;if(arr.length){arr.pop();drawChips()}}});
  I.addEventListener('blur',()=>{if(I.value.trim()){addChips(kind,I.value);I.value=''}});I.addEventListener('paste',e=>{const t=e.clipboardData.getData('text');if(/[,\n]/.test(t)){e.preventDefault();addChips(kind,t)}})}
 setInterval(()=>{if(!BUSY){renderChans();validate()}},60000);
 
 /* ---- запуск ---- */
-$('#f-cat').innerHTML=opt(CATS,'27');$('#f-lang').innerHTML=opt(LANGS,'en');$('#f-alang').innerHTML=opt(LANGS,'en');
+$('#pr-country').innerHTML=opt(COUNTRIES,'');$('#profd').addEventListener('toggle',()=>{if($('#profd').open&&!PROF.bs&&tokOk(SEL)&&TOK[SEL].edit)loadProf()});$('#pr-lang').innerHTML=opt(LANGS,'');$('#f-cat').innerHTML=opt(CATS,'27');$('#f-lang').innerHTML=opt(LANGS,'en');$('#f-alang').innerHTML=opt(LANGS,'en');
 $('#setup').hidden=!!GOOGLE_CLIENT_ID;$('#addch').disabled=!GOOGLE_CLIENT_ID;
 const mn=new Date(Date.now()+15*60000);mn.setSeconds(0,0);const pad=n=>String(n).padStart(2,'0');$('#f-when').min=`${mn.getFullYear()}-${pad(mn.getMonth()+1)}-${pad(mn.getDate())}T${pad(mn.getHours())}:${pad(mn.getMinutes())}`;
 renderChans();renderLog();drawLocs();counters();updatePreview();
