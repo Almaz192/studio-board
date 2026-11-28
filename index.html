@@ -334,7 +334,7 @@ textarea.stext{min-height:280px}
 .anal{display:grid;gap:10px}
 .anal .k{margin-bottom:2px}
 .vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.vboard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;align-items:start;scroll-snap-type:x proximity}
+.vboard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;align-items:start;scroll-snap-type:x proximity}
 .vcol{background:var(--col);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:160px;scroll-snap-align:start;transition:box-shadow .15s}
 .vcol.over{box-shadow:inset 0 0 0 2px var(--focus)}
 .vcol .colh h2{font-size:14px}
@@ -608,7 +608,7 @@ function assetForm(kind,a,pre){a=a||{};pre=pre||{};CAV=null;setTimeout(()=>{if(k
  const T={script:'Сценарий',competitor:'Конкурент',inspo:'Вдохновение',music:'Трек для монтажа'}[kind];let f='';
  if(kind==='script')f=`<label>Название<input class="inp" id="af-title" value="${esc(a.title||pre.title||'')}" placeholder="Например: Every US citizen does this"></label>
   <div class="grid2">${chSel}<label>Рубрика<input class="inp" id="af-rubric" list="af-rl" value="${esc(a.rubric||pre.rubric||'')}"><datalist id="af-rl">${Object.values(RUBRICS).flat().map(r=>`<option value="${esc(r)}">`).join('')}</datalist></label></div>
-  <div class="grid2"><label>Этап<select class="inp" id="af-stage">${opt(STAGES.map(s=>[s[0],s[1]]),a.stage||pre.stage||'draft')}</select></label><label>Тема<input class="inp" id="af-topic" value="${esc(a.topic||pre.topic||'')}"></label></div>
+  <div class="grid2"><label>Этап<select class="inp" id="af-stage">${opt(STAGES.map(s=>[s[0],s[1]]),a.id?stageOf(a):(pre.stage||'draft'))}</select></label><label>Тема<input class="inp" id="af-topic" value="${esc(a.topic||pre.topic||'')}"></label></div>
   <div class="span3"><span class="flabel">Ответственные за следующий шаг</span><div class="whopick" id="af-who">${S.people.map(p=>`<button type="button" class="wp" data-act="wp" data-id="${esc(p.id)}" aria-pressed="${(a.owners||[]).includes(p.id)}">${av(p)}${esc(p.name)}</button>`).join('')}<button type="button" class="wp all" data-act="wpall">Вся команда</button></div></div>
   <label>Следующий шаг<input class="inp" id="af-next" value="${esc(a.next||'')}" placeholder="Например: записать озвучку в ElevenLabs"></label>
   <div class="blkrow"><label class="chk2"><input type="checkbox" id="af-blk"${a.blocked?' checked':''}> Заблокировано</label><input class="inp" id="af-blkw" value="${esc(a.blockedWhy||'')}" placeholder="Что мешает или кого ждём"></div>
@@ -664,7 +664,8 @@ const RUBRICS={history:['Unique History','Unique Humans'],whatif:['Creative Situ
 const FORMATS=[['s60','Shorts до 60 секунд'],['s180','Shorts до 3 минут'],['long','Длинное видео 8–10 минут']];
 const LANGS=[['en','Английский'],['ru','Русский']];
 const TONES=[['mystery','Загадочная, интригующая'],['energy','Энергичная, быстрая'],['calm','Спокойная, рассказчик'],['fun','С юмором']];
-const STAGES=[['idea','Идея','#9aa3b2'],['draft','Сценарий','#6b5bff'],['review','Проверка сценария','#d4137f'],['ready','Озвучка и картинки','#2357ff'],['prod','Монтаж','#ff8a00'],['qc','Проверка перед публикацией','#e5202e'],['pub','Опубликовано','#00a862']];
+const STAGES=[['draft','Сценарий не готов','#9aa3b2'],['prod','Сценарий в работе','#2357ff'],['vid','Видео готово','#ff8a00'],['pub','Опубликован','#00a862']];
+const STAGE_ALIAS={idea:'draft',review:'draft',ready:'prod',qc:'vid'};
 const GEN=()=>{const g=Object.assign({ch:(S.channels[0]||{}).id||'',rubric:'',topic:'',format:'s60',lang:'en',tone:'mystery',extra:''},UI.gen||{});if(!S.channels.some(c=>c.id===g.ch))g.ch=(S.channels[0]||{}).id||'';return g};
 const rubricsOf=ch=>RUBRICS[ch]||[];
 function buildPrompt(g){const c=C(g.ch)||{name:'',niche:''},fm=(FORMATS.find(f=>f[0]===g.format)||FORMATS[0])[1],lang=(LANGS.find(l=>l[0]===g.lang)||LANGS[0])[1],tone=(TONES.find(t=>t[0]===g.tone)||TONES[0])[1],health=/health/i.test(g.rubric||'');
@@ -761,7 +762,7 @@ function analHtml(a){const x=a.analysis;if(!x||!x.formula)return'';
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='hguide'){UI.hgClosed=!e.target.open;saveUI()}},true);
 
 /* ---- доска роликов (Сценарии) ---- */
-const stageOf=a=>STAGES.some(s=>s[0]===a.stage)?a.stage:'draft';
+const stageOf=a=>{const s=STAGE_ALIAS[a.stage]||a.stage;return STAGES.some(x=>x[0]===s)?s:'draft'};
 const ownNames=ws=>ws.map(id=>P(id)?P(id).name:'?').join(', ');
 const vcard=a=>{const ws=a.owners||[];return `<article class="vcard${a.blocked?' blocked':''}" draggable="true" data-vid="${esc(a.id)}" tabindex="0"><div class="meta">${chTag(a.ch)}${a.rubric?`<span>${esc(a.rubric)}</span>`:''}</div><h3>${esc(a.title)}</h3>${a.blocked?`<div class="blk">Заблокировано${a.blockedWhy?': '+esc(a.blockedWhy):''}</div>`:''}${a.next?`<div class="nxt"><b>Дальше:</b> ${esc(a.next)}</div>`:''}<div class="foot">${ws.length?`<span class="avs">${ws.slice(0,4).map(id=>av(P(id))).join('')}</span><span>${esc(ownNames(ws))}</span>`:'<span>Не назначено</span>'}</div></article>`};
 function videoBoard(){const L=aFiltered('script'),nb=L.filter(a=>a.blocked).length;
