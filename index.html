@@ -328,6 +328,10 @@ textarea.stext{min-height:280px}
 .hguide{margin-top:6px}
 .arule{background:color-mix(in srgb,var(--red) 10%,var(--col));border-radius:12px;padding:10px 12px;margin-top:6px}
 .arule b{display:block;font-size:15px;line-height:1.4}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.frames a{display:block;border-radius:8px;overflow:hidden;background:var(--col);aspect-ratio:9/16}
+.frames img{width:100%;height:100%;object-fit:cover;display:block}
+.frames a:hover{outline:2px solid var(--ink);outline-offset:1px}
 .beats{margin:4px 0 0;padding-left:22px;display:grid;gap:3px;font-size:14px}
 .beats li::marker{font-weight:800;color:var(--red)}
 .vt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px}
@@ -728,7 +732,7 @@ function renderAssets(){if(UI.view==='scripts')return renderScripts();$('#script
  else if(sub==='comp'){let L=aFiltered('competitor');if(UI.cprio)L=L.filter(a=>a.prio);if(UI.cfmt)L=L.filter(a=>a.format===UI.cfmt||a.format==='both');L.sort((x,y)=>(y.prio?1:0)-(x.prio?1:0));
   const fl=`<div class="chipsrow cfl"><button class="chip" data-act="cprio" aria-pressed="${!!UI.cprio}"><span class="mini">${STAR}</span>Приоритетные</button><button class="chip" data-act="cfmt" data-id="shorts" aria-pressed="${UI.cfmt==='shorts'}">SHORTS</button><button class="chip" data-act="cfmt" data-id="long" aria-pressed="${UI.cfmt==='long'}">LONG</button></div>`;
   body=fl+(L.length?`<div class="agrid cgrid2">${L.map(a=>{const link=a.chUrl&&/^https:\/\//.test(a.chUrl)?a.chUrl:(a.url&&/^https:\/\//i.test(a.url)?a.url:'');return `<article class="acard comp${a.prio?' prio':''}"><div class="chead">${cav(a)}<div class="ct"><b>${esc(a.title)}</b>${a.subs?`<span class="sub">${esc(a.subs)} подписчиков</span>`:''}</div><button class="star" data-act="aprio" data-id="${esc(a.id)}" aria-pressed="${!!a.prio}" aria-label="Приоритетный канал" title="${a.prio?'Убрать из приоритетных':'Сделать приоритетным'}">${STAR}</button></div>
-  <div class="badges">${fmtBadge(a.format)}${a.prio?'<span class="pbadge">Приоритет</span>':''}</div>
+  <div class="badges">${fmtBadge(a.format)}${a.prio?'<span class="pbadge">Приоритет</span>':''}</div>${framesHtml(a)}
   ${a.niche?`<p><span class="k">Ниша</span>${esc(a.niche)}</p>`:''}${a.style?`<p><span class="k">Стиль</span>${esc(a.style)}</p>`:''}${a.note?`<p><span class="k">Что взять</span>${esc(a.note)}</p>`:''}${analHtml(a)}${aMeta(a,link?`<a class="pill yt" href="${esc(link)}" target="_blank" rel="noopener">Открыть канал</a>`:'')}</article>`}).join('')}</div>`:'<div class="empty">'+(UI.cprio||UI.cfmt?'По этим фильтрам каналов нет.':'Пока пусто. Добавьте первого конкурента: вставьте ссылку на канал, аватарка подтянется сама.')+'</div>')}
  else if(sub==='inspo'){const L=aFiltered('inspo');body=`<p class="sub">Вставьте картинку или ссылку прямо на этой странице через Ctrl+V (на Mac Cmd+V) или перетащите файл сюда.</p>`+(L.length?`<div class="igrid">${L.map(a=>`<article class="icard">${okImg(a.thumb)?`<button class="ithumb" data-act="aview" data-id="${esc(a.id)}" aria-label="Открыть картинку"><img src="${a.thumb}" alt="${esc(a.title||'картинка')}" loading="lazy"></button>`:''}
   <div class="ibody">${a.title?`<b>${esc(a.title)}</b>`:''}${aLink(a)}${a.note?`<p>${esc(a.note)}</p>`:''}${aMeta(a)}</div></article>`).join('')}</div>`:'<div class="empty">Пока пусто. Вставьте сюда картинку или ссылку.</div>')}
@@ -881,6 +885,7 @@ function checkNewComments(){const keys=new Set();S.tasks.forEach(t=>(t.comments|
 /* ---- разборы конкурентов и шпаргалка по хукам ---- */
 const GUIDE=()=>AS.find(a=>a.kind==='hookguide');
 const vidOk=id=>/^[\w-]{6,20}$/.test(id||'');
+const framesHtml=a=>{const F=(Array.isArray(a.frames)?a.frames:[]).filter(f=>f&&vidOk(f.id)).slice(0,4);return F.length?`<div class="frames" aria-label="Кадры из роликов: стиль анимации">${F.map(f=>`<a href="https://www.youtube.com/shorts/${f.id}" target="_blank" rel="noopener" title="${esc(f.cap||'Открыть ролик')}"><img src="https://i.ytimg.com/vi/${f.id}/${/^oar[123]$/.test(f.n)?f.n:'oar2'}.jpg" alt="${esc(f.cap||'Кадр из ролика')}" loading="lazy"></a>`).join('')}</div>`:''};
 function guideHtml(){const gd=GUIDE();if(!gd||!gd.formulas)return'';
  return `<details class="hguide"${UI.hgClosed?'':' open'} id="hguide"><summary><span class="hgt">${esc(gd.title||'Шпаргалка по хукам')}</span><span class="sub">${esc(gd.source||'')}</span></summary>
  <div class="hgrid">${gd.formulas.map((f,i)=>`<div class="hf"><span class="hn">${i+1}</span><div><b>${esc(f.name)}</b><p>${esc(f.how)}</p><p class="ex">${esc(f.ex)}</p></div></div>`).join('')}</div>
