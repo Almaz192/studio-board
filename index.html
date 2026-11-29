@@ -375,7 +375,7 @@ textarea.stext{min-height:280px}
    ground studio grey, white cards in recessed column trays, ink type,
    rec red for actions + playhead, amber for today's deadlines, blue for talk.
    One loud element: the dark day timeline under the header. */
-:root{--bg:light-dark(#eceef1,#111317);--col:light-dark(#e0e3e8,#191c21);--card:light-dark(#ffffff,#22262d);--line:light-dark(#d2d6dd,#323843);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5b6270,#9aa1ae);--red:#ff3b30;--redsoft:light-dark(#ffe0de,#3a1614);--amber:#f5a300;--blue:light-dark(#2f55ff,#7d95ff);--track:#16181d;--disp:Unbounded,Onest,system-ui,sans-serif}
+:root{--bg:light-dark(#eceef1,#111317);--col:light-dark(#e0e3e8,#191c21);--card:light-dark(#ffffff,#22262d);--line:light-dark(#d2d6dd,#323843);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5b6270,#9aa1ae);--red:#ff3b30;--redsoft:light-dark(#ffe0de,#3a1614);--amber:#f5a300;--blue:light-dark(#2f55ff,#7d95ff);--track:light-dark(#16181d,#1f232b);--disp:Unbounded,Onest,system-ui,sans-serif}
 body{font-family:Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .top{padding-block:14px 12px;gap:10px 28px}
 .brand{margin-right:0;gap:10px}
@@ -397,7 +397,7 @@ body{font-family:Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .online .avs .av{width:24px;height:24px;font-size:12px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px #00c46a}
 .online .avs .av+.av{margin-left:2px}
 /* лента дня */
-.day{display:grid;grid-template-columns:minmax(150px,auto) minmax(0,1fr);gap:20px;align-items:stretch;background:var(--track);color:#e9ebef;padding-block:12px 10px}
+.day{border-block:1px solid light-dark(transparent,#2c313b);display:grid;grid-template-columns:minmax(150px,auto) minmax(0,1fr);gap:20px;align-items:stretch;background:var(--track);color:#e9ebef;padding-block:12px 10px}
 .dl{display:grid;align-content:center;gap:1px;line-height:1.25}
 .dl b{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:-.01em}
 .dl span{font-size:14px;color:#b7bcc6}
