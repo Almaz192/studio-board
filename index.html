@@ -328,6 +328,20 @@ textarea.stext{min-height:280px}
 .hguide{margin-top:6px}
 .arule{background:color-mix(in srgb,var(--red) 10%,var(--col));border-radius:12px;padding:10px 12px;margin-top:6px}
 .arule b{display:block;font-size:15px;line-height:1.4}
+.cgrid3{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));align-items:stretch}
+.ccard2{cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.ccard2:hover{border-color:color-mix(in srgb,var(--ink) 40%,transparent)}
+.ccard2 .chead{grid-template-columns:44px minmax(0,1fr) 40px}.ccard2 .cav{width:44px;height:44px}
+.cniche{margin:0;font-size:14px!important;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cfoot{display:flex;align-items:center;gap:8px;margin-top:auto}.cfoot .badges{flex:1}
+.ctop{font-size:13px;font-weight:800;color:var(--red);white-space:nowrap}
+.cmore{justify-content:center;width:100%}
+.ccard2 .ct b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard2:not(:has(.frames)) .cniche{-webkit-line-clamp:7}
+.compm .mh .cav{width:48px;height:48px}.compm .mh h2{font-size:22px}
+.compm .frames{grid-template-columns:repeat(4,minmax(0,110px))}
+.cfacts{display:grid;gap:8px;font-size:15px}.cfacts>div{background:var(--col);border-radius:10px;padding:8px 12px}
+.compm .vid p{margin:0;font-size:14px;color:var(--ink)}
 .frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .frames a{display:block;border-radius:8px;overflow:hidden;background:var(--col);aspect-ratio:9/16}
 .frames img{width:100%;height:100%;object-fit:cover;display:block}
@@ -731,9 +745,7 @@ function renderAssets(){if(UI.view==='scripts')return renderScripts();$('#script
 
  else if(sub==='comp'){let L=aFiltered('competitor');if(UI.cprio)L=L.filter(a=>a.prio);if(UI.cfmt)L=L.filter(a=>a.format===UI.cfmt||a.format==='both');L.sort((x,y)=>(y.prio?1:0)-(x.prio?1:0));
   const fl=`<div class="chipsrow cfl"><button class="chip" data-act="cprio" aria-pressed="${!!UI.cprio}"><span class="mini">${STAR}</span>Приоритетные</button><button class="chip" data-act="cfmt" data-id="shorts" aria-pressed="${UI.cfmt==='shorts'}">SHORTS</button><button class="chip" data-act="cfmt" data-id="long" aria-pressed="${UI.cfmt==='long'}">LONG</button></div>`;
-  body=fl+(L.length?`<div class="agrid cgrid2">${L.map(a=>{const link=a.chUrl&&/^https:\/\//.test(a.chUrl)?a.chUrl:(a.url&&/^https:\/\//i.test(a.url)?a.url:'');return `<article class="acard comp${a.prio?' prio':''}"><div class="chead">${cav(a)}<div class="ct"><b>${esc(a.title)}</b>${a.subs?`<span class="sub">${esc(a.subs)} подписчиков</span>`:''}</div><button class="star" data-act="aprio" data-id="${esc(a.id)}" aria-pressed="${!!a.prio}" aria-label="Приоритетный канал" title="${a.prio?'Убрать из приоритетных':'Сделать приоритетным'}">${STAR}</button></div>
-  <div class="badges">${fmtBadge(a.format)}${a.prio?'<span class="pbadge">Приоритет</span>':''}</div>${framesHtml(a)}
-  ${a.niche?`<p><span class="k">Ниша</span>${esc(a.niche)}</p>`:''}${a.style?`<p><span class="k">Стиль</span>${esc(a.style)}</p>`:''}${a.note?`<p><span class="k">Что взять</span>${esc(a.note)}</p>`:''}${analHtml(a)}${aMeta(a,link?`<a class="pill yt" href="${esc(link)}" target="_blank" rel="noopener">Открыть канал</a>`:'')}</article>`}).join('')}</div>`:'<div class="empty">'+(UI.cprio||UI.cfmt?'По этим фильтрам каналов нет.':'Пока пусто. Добавьте первого конкурента: вставьте ссылку на канал, аватарка подтянется сама.')+'</div>')}
+  body=fl+(L.length?`<div class="agrid cgrid3">${L.map(compCard).join('')}</div>`:'<div class="empty">'+(UI.cprio||UI.cfmt?'По этим фильтрам каналов нет.':'Пока пусто. Добавьте первого конкурента: вставьте ссылку на канал, аватарка подтянется сама.')+'</div>')}
  else if(sub==='inspo'){const L=aFiltered('inspo');body=`<p class="sub">Вставьте картинку или ссылку прямо на этой странице через Ctrl+V (на Mac Cmd+V) или перетащите файл сюда.</p>`+(L.length?`<div class="igrid">${L.map(a=>`<article class="icard">${okImg(a.thumb)?`<button class="ithumb" data-act="aview" data-id="${esc(a.id)}" aria-label="Открыть картинку"><img src="${a.thumb}" alt="${esc(a.title||'картинка')}" loading="lazy"></button>`:''}
   <div class="ibody">${a.title?`<b>${esc(a.title)}</b>`:''}${aLink(a)}${a.note?`<p>${esc(a.note)}</p>`:''}${aMeta(a)}</div></article>`).join('')}</div>`:'<div class="empty">Пока пусто. Вставьте сюда картинку или ссылку.</div>')}
  else{const L=aFiltered('music');body=`<p class="sub">Треки для монтажа: слушайте прямо здесь и скачивайте для CapCut или Premiere. Файл до 15 МБ, можно и просто ссылкой.</p>`+(L.length?`<div class="mlist">${L.map(a=>`<article class="mrow">${a.fileId?`<button class="play" data-act="aplay" data-id="${esc(a.id)}" aria-label="Слушать">${AUDIO[a.id]?'■':'▶'}</button>`:'<span class="play off">♪</span>'}
@@ -885,6 +897,19 @@ function checkNewComments(){const keys=new Set();S.tasks.forEach(t=>(t.comments|
 /* ---- разборы конкурентов и шпаргалка по хукам ---- */
 const GUIDE=()=>AS.find(a=>a.kind==='hookguide');
 const vidOk=id=>/^[\w-]{6,20}$/.test(id||'');
+const compLink=a=>a.chUrl&&/^https:\/\//.test(a.chUrl)?a.chUrl:(a.url&&/^https:\/\//i.test(a.url)?a.url:'');
+const compCard=a=>{const top=a.analysis&&a.analysis.videos&&a.analysis.videos[0];return `<article class="acard comp ccard2${a.prio?' prio':''}" data-act="compopen" data-id="${esc(a.id)}" tabindex="0"><div class="chead">${cav(a)}<div class="ct"><b>${esc(a.title)}</b>${a.subs?`<span class="sub">${esc(a.subs)} подписчиков</span>`:''}</div><button class="star" data-act="aprio" data-id="${esc(a.id)}" aria-pressed="${!!a.prio}" aria-label="Приоритетный канал" title="${a.prio?'Убрать из приоритетных':'Сделать приоритетным'}">${STAR}</button></div>
+ ${framesHtml(a)}${a.niche?`<p class="cniche">${esc(a.niche)}</p>`:''}<div class="cfoot"><div class="badges">${fmtBadge(a.format)}${chTag(a.ch)}</div>${top?`<span class="ctop" title="${esc(top.title)}">топ: ${esc(top.views)}</span>`:''}</div>
+ <button class="pill cmore" data-act="compopen" data-id="${esc(a.id)}">${a.analysis?'Разбор хуков и сценариев':'Подробнее'}</button></article>`};
+function openComp(id){const a=AS.find(x=>x.id===id);if(!a)return;const link=compLink(a),x=a.analysis;
+ modal(`<div class="wrap compm"><div class="mh">${cav(a)}<div><h2>${esc(a.title)}</h2><span class="sub">${[a.subs?a.subs+' подписчиков':'',a.format==='shorts'?'Shorts':a.format==='long'?'Длинные':''].filter(Boolean).map(esc).join(', ')}</span></div><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
+ ${framesHtml(a)}
+ <div class="cfacts">${a.niche?`<div><span class="k">Ниша</span>${esc(a.niche)}</div>`:''}${a.style?`<div><span class="k">Стиль</span>${esc(a.style)}</div>`:''}${a.note?`<div><span class="k">Важно</span>${esc(a.note)}</div>`:''}</div>
+ ${x&&x.formula?`<div class="arule"><span class="k">Хук</span><b>${esc(x.hookRule)}</b></div>
+ <div><span class="k">Сценарий по шагам</span><ol class="beats">${x.formula.map(st=>`<li>${esc(st)}</li>`).join('')}</ol></div>
+ <div><span class="k">Залетевшие ролики</span><div class="vids">${(x.videos||[]).map(v=>`<div class="vid"><div class="vh">${vidOk(v.id)?`<a href="https://www.youtube.com/shorts/${v.id}" target="_blank" rel="noopener">${esc(v.title)}</a>`:`<b>${esc(v.title)}</b>`}<span class="vv">${esc(v.views||'')}</span></div><p><b>Хук:</b> ${esc(v.hook||'')}</p><p><b>Развязка:</b> ${esc(v.payoff||'')}</p></div>`).join('')}</div></div>
+ ${x.fit?`<p class="fit">Нам: ${esc(x.fit)}</p>`:''}`:''}
+ <div class="acts">${link?`<a class="btn primary" href="${esc(link)}" target="_blank" rel="noopener">Открыть канал</a>`:''}<button class="btn" data-act="aedit" data-id="${esc(a.id)}">Изменить</button><button class="btn danger sp" data-act="adel" data-id="${esc(a.id)}">Удалить</button></div></div>`)}
 const framesHtml=a=>{const F=(Array.isArray(a.frames)?a.frames:[]).filter(f=>f&&vidOk(f.id)).slice(0,4);return F.length?`<div class="frames" aria-label="Кадры из роликов: стиль анимации">${F.map(f=>`<a href="https://www.youtube.com/shorts/${f.id}" target="_blank" rel="noopener" title="${esc(f.cap||'Открыть ролик')}"><img src="https://i.ytimg.com/vi/${f.id}/${/^oar[123]$/.test(f.n)?f.n:'oar2'}.jpg" alt="${esc(f.cap||'Кадр из ролика')}" loading="lazy"></a>`).join('')}</div>`:''};
 function guideHtml(){const gd=GUIDE();if(!gd||!gd.formulas)return'';
  return `<details class="hguide"${UI.hgClosed?'':' open'} id="hguide"><summary><span class="hgt">${esc(gd.title||'Шпаргалка по хукам')}</span><span class="sub">${esc(gd.source||'')}</span></summary>
@@ -1112,6 +1137,7 @@ else if(a==='stask'){const x=AS.find(x=>x.id===id);if(!x)return;const nid=uid();
 else if(a==='asub'){UI.asub=id;saveUI();render()}
 else if(a==='ach'){UI.ach=(UI.ach||'*')===id&&id!=='*'?'*':id;saveUI();render()}
 else if(a==='anew'){const s=ASUBS.some(x=>x[0]===UI.asub)?UI.asub:'comp';assetForm(s==='comp'?'competitor':s==='music'?'music':'inspo')}
+else if(a==='compopen'){if(!e.target.closest('a,.star'))openComp(id)}
 else if(a==='aedit'){const x=AS.find(x=>x.id===id);if(x)assetForm(x.kind,x)}
 else if(a==='adel'){const x=AS.find(x=>x.id===id);if(!x)return;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Точно удалить?';return}
  delFile(x).then(()=>db.collection('tasks').doc(x.id).delete()).then(()=>toast('Удалено')).catch(()=>toast('Не удалось удалить'))}
