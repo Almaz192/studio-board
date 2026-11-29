@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Загрузка видео</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Публикации</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work tool: a calm upload desk that never loses a setting
@@ -106,6 +106,25 @@ legend{font-weight:800;padding:0 6px;font-size:15px}
 .steps .now{color:var(--ink);font-weight:800}
 .steps .err{color:var(--red);font-weight:800}
 .log{display:grid;gap:8px}
+.schgrid{display:grid;gap:10px}
+.schrow{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg)}
+.schch{display:grid;gap:2px}.schch b{font-size:16px}.schch .sub{font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{display:grid;gap:1px;text-align:left;border:1.5px dashed var(--line);border-radius:12px;padding:8px 10px;background:var(--card);min-height:64px;line-height:1.25;font-size:13px;color:var(--mute)}
+.slot b{font-size:15px;color:var(--ink)}
+.slot .sst{font-weight:700;font-size:12px;margin-top:2px}
+.slot.need{border-color:#f5a300;background:color-mix(in srgb,#f5a300 10%,var(--card))}.slot.need .sst{color:#b87800}
+.slot.need:hover{border-style:solid}
+.slot.done{border:1.5px solid var(--green);background:color-mix(in srgb,var(--green) 10%,var(--card))}.slot.done .sst{color:var(--green)}
+.slot.miss{opacity:.6}.slot.miss .sst{color:var(--red)}
+.slot.weekend b::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:2px}
+.schedit{display:grid;gap:8px;grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
+.schedit .er{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.schedit select,.schedit input{width:auto;min-height:40px}
+.rng{font-weight:700}
+.dchip.slotc{border-color:#f5a300}
+@media(max-width:900px){.schrow{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .dchips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
 .dchip{flex:none;display:grid;justify-items:center;align-content:center;min-width:64px;min-height:52px;padding:5px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);line-height:1.2}
 .dchip b{font-size:14px}.dchip small{font-size:11px;color:var(--mute)}
@@ -150,7 +169,7 @@ dialog#rs::backdrop{background:rgb(0 0 0/.45)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header class="top band">
-<div class="brand"><span class="rec" aria-hidden="true"></span><h1>Загрузка видео</h1></div>
+<div class="brand"><span class="rec" aria-hidden="true"></span><h1>Публикации</h1></div>
 <a class="btn" href="../">← Доска задач</a>
 </header>
 <main class="band wrap">
@@ -163,6 +182,12 @@ dialog#rs::backdrop{background:rgb(0 0 0/.45)}
 <div class="ph"><h2>Каналы</h2><button class="btn" id="addch" data-act="connect">+ Подключить канал</button></div>
 <div id="chans" class="chans"></div>
 <p class="note">Google выдаёт вход на час. Потом он продлевается сам при нажатии «Загрузить» или «Сохранить»: окно Google мигнёт и закроется. Пароли и ключи сайт не хранит.</p>
+</section>
+
+<section class="panel" id="sched">
+<div class="ph"><h2>График постинга</h2><span class="sub" id="sch-sum"></span><span style="margin-left:auto"></span><button class="btn mini" data-act="schprev" aria-label="Прошлая неделя">‹</button><span class="rng" id="sch-rng"></span><button class="btn mini" data-act="schnext" aria-label="Следующая неделя">›</button></div>
+<div id="schgrid" class="schgrid"></div>
+<p class="note">Время слотов задано по Нью-Йорку, ниже пересчёт на ваше время. Нажмите на пустой слот, и канал с временем подставятся в загрузку. Слот закрывается, когда в этот день по Нью-Йорку на канале выходит видео.</p>
 </section>
 
 <section class="panel" id="prof" hidden>
@@ -299,7 +324,7 @@ const canRenew=id=>!!HINT[id];
 
 /* ---- база (каналы, настройки, журнал) ---- */
 function startDb(){try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){console.error(e);return}
- db.collection('tasks').where('status','==','asset').onSnapshot(q=>{const all=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));CH=all.filter(a=>a.kind==='ytchannel').sort((a,b)=>(a.at||0)-(b.at||0));LOG=all.filter(a=>a.kind==='ytupload').sort((a,b)=>(b.at||0)-(a.at||0));renderChans();renderLog();renderPlan();drawPick('f');if($('#rs').open&&RS){const n=LOG.find(x=>x.id===RS.id);if(n)RS=n}clearTimeout(syncPlan.t);syncPlan.t=setTimeout(syncPlan,1500);if(SEL&&!chOf(SEL)&&CH.length)SEL='';if(!SEL&&CH.length===1)selectCh(CH[0].ytId);else if(SEL&&chOf(SEL)&&APPLIED!==SEL)selectCh(SEL);else{if(SEL&&chOf(SEL))$('#forch').textContent='Канал: '+chOf(SEL).title;updatePreview();validate()}},e=>console.error(e))}
+ db.collection('tasks').where('status','==','asset').onSnapshot(q=>{const all=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));CH=all.filter(a=>a.kind==='ytchannel').sort((a,b)=>(a.at||0)-(b.at||0));LOG=all.filter(a=>a.kind==='ytupload').sort((a,b)=>(b.at||0)-(a.at||0));renderChans();renderLog();renderPlan();renderSched();drawPick('f');if($('#rs').open&&RS){const n=LOG.find(x=>x.id===RS.id);if(n)RS=n}clearTimeout(syncPlan.t);syncPlan.t=setTimeout(syncPlan,1500);if(SEL&&!chOf(SEL)&&CH.length)SEL='';if(!SEL&&CH.length===1)selectCh(CH[0].ytId);else if(SEL&&chOf(SEL)&&APPLIED!==SEL)selectCh(SEL);else{if(SEL&&chOf(SEL))$('#forch').textContent='Канал: '+chOf(SEL).title;updatePreview();validate()}},e=>console.error(e))}
 
 /* ---- Google вход ---- */
 async function api(method,url,body,token,extra){const h=Object.assign({Authorization:'Bearer '+token},extra||{});if(body&&!(body instanceof Blob))h['Content-Type']='application/json';
@@ -463,7 +488,8 @@ function pickerHtml(p,ch,when,skip){const busy=busyDays(ch,skip),sd=when?when.sl
  const times=TIMES.map(t=>{const d=fromWhen(base+'T'+t);return `<button type="button" class="dchip" data-act="sdtime" data-p="${p}" data-v="${t}" aria-pressed="${t===stm}"><b>${t}</b><small>NY ${d?esc(fmtTz(d,'America/New_York').replace(/^[^,]+,\s*/,'')):''}</small></button>`}).join('');
  const d=when?fromWhen(when):null;
  const info=d?`<div class="sdinfo">${d.getTime()<Date.now()+5*60000?'<b style="color:var(--red)">Это время уже прошло, выберите позже</b>':`<span>Выйдет: <b>${esc(fmtLoc(d))}</b> (ваше время)</span><span>Нью-Йорк: ${esc(fmtTz(d,'America/New_York'))}</span><span>Лос-Анджелес: ${esc(fmtTz(d,'America/Los_Angeles'))}</span>`}</div>`:'<div class="sdinfo">Выберите день и время. Вечер в США — это раннее утро по Бишкеку (06:00 ≈ 19:00 в Нью-Йорке).</div>';
- return `<div class="sched"><span class="lab2">День</span><div class="dchips">${days}</div><span class="lab2">Время (ваше), ниже — время в Нью-Йорке</span><div class="tchips">${times}<input class="inp" type="time" data-act-in="sdtimein" data-p="${p}" value="${esc(stm)}" aria-label="Другое время"><button type="button" class="btn mini" data-act="sdnext" data-p="${p}">Ближайший свободный день</button></div>${info}</div>`}
+const ns=ch?nextSlots(ch,4):[];const slotRow=ns.length?`<span class="lab2">По графику канала</span><div class="dchips">${ns.map(d=>`<button type="button" class="dchip slotc" data-act="sdslot" data-p="${p}" data-w="${d.getTime()}" aria-pressed="${when===whenStr(d)}"><b>${esc(d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric'}))} ${p2(d.getHours())}:${p2(d.getMinutes())}</b><small>NY ${esc(fmtTz(d,'America/New_York'))}</small></button>`).join('')}</div>`:'';
+ return `<div class="sched">${slotRow}<span class="lab2">День</span><div class="dchips">${days}</div><span class="lab2">Время (ваше), ниже — время в Нью-Йорке</span><div class="tchips">${times}<input class="inp" type="time" data-act-in="sdtimein" data-p="${p}" value="${esc(stm)}" aria-label="Другое время"><button type="button" class="btn mini" data-act="sdnext" data-p="${p}">Ближайший свободный день</button></div>${info}</div>`}
 const whenInput=p=>p==='rs'?$('#rs-when'):$('#f-when');
 const pickCh=p=>p==='rs'?(RS&&RS.ch):SEL;
 function drawPick(p){if(p==='rs'){const box=$('#rs-pick');if(box&&RS)box.innerHTML=pickerHtml('rs',RS.ch,$('#rs-when').value,RS.id);return}
@@ -474,7 +500,7 @@ function setWhen(p,day,time){const ch=pickCh(p);const now=new Date();
 function sdAct(a,p,v){const cur=whenInput(p).value,ch=pickCh(p);
  if(a==='sdday')setWhen(p,v,cur?cur.slice(11,16):lastSlot(ch));
  else if(a==='sdtime')setWhen(p,cur?cur.slice(0,10):'',v);
- else if(a==='sdnext'){const t=cur?cur.slice(11,16):lastSlot(ch),busy=busyDays(ch,p==='rs'&&RS?RS.id:null);for(let i=0;i<60;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);const k=ymdL(d);if(busy.has(k))continue;if(fromWhen(k+'T'+t).getTime()<Date.now()+10*60000)continue;setWhen(p,k,t);return}}}
+ else if(a==='sdnext'){const ns=ch&&p!=='rs'?nextSlots(ch,1):[];if(ns.length){whenInput(p).value=whenStr(ns[0]);if(p==='f'){counters();validate()}drawPick(p);return}const t=cur?cur.slice(11,16):lastSlot(ch),busy=busyDays(ch,p==='rs'&&RS?RS.id:null);for(let i=0;i<60;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);const k=ymdL(d);if(busy.has(k))continue;if(fromWhen(k+'T'+t).getTime()<Date.now()+10*60000)continue;setWhen(p,k,t);return}}}
 /* календарь */
 let CALW=0,CALCH=st('up-calch')||'*';
 function renderPlan(){const bar=$('#calbar'),cal=$('#cal');if(!bar)return;
@@ -526,6 +552,51 @@ async function syncPlan(){for(const c of CH){const id=c.ytId;if(!tokOk(id)||(SYN
    const pa=s.publishAt||'',pv=s.privacyStatus||'';const same=(pa?new Date(pa).getTime():0)===(l.publishAt?new Date(l.publishAt).getTime():0)&&pv===l.privacy;
    if(!same)db.collection('tasks').doc(l.id).set({publishAt:pa||(pv==='public'&&l.publishAt?l.publishAt:''),privacy:pv},{merge:true}).catch(()=>{})}}catch(e){}}}
 
+/* ---- график постинга: недельные слоты по Нью-Йорку ---- */
+const NY='America/New_York',WDS=['вс','пн','вт','ср','чт','пт','сб'],WDL=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+// 4 ролика в неделю: Shorts лучше всего вечером по США, сильнее всего пятница и суббота
+const DEF_SCHED=[{d:2,t:'20:00'},{d:4,t:'19:00'},{d:5,t:'18:00'},{d:6,t:'19:00'}];
+const tzParts=(d,tz)=>{const o={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d).forEach(x=>o[x.type]=x.value);return o};
+const tzOff=(d,tz)=>{const o=tzParts(d,tz);return Date.UTC(+o.year,+o.month-1,+o.day,+o.hour%24,+o.minute)-Math.floor(d.getTime()/60000)*60000};
+function zoned(y,m,d,hh,mm,tz){const g=Date.UTC(y,m,d,hh,mm);let t=g-tzOff(new Date(g),tz);t=g-tzOff(new Date(t),tz);return new Date(t)}
+const nyYmd=d=>{const o=tzParts(d,NY);return `${o.year}-${o.month}-${o.day}`};
+const schedOf=c=>Array.isArray(c&&c.schedule)&&c.schedule.length?c.schedule:DEF_SCHED;
+const plural2=(n,f)=>f[(n%10==1&&n%100!=11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
+const cut=x=>{x=String(x||'');return x.length>26?x.slice(0,24)+'…':x};
+let SCHW=0,SCHED_EDIT='',SEDIT=null;
+function nyWeekStart(off){const o=tzParts(new Date(),NY),base=new Date(Date.UTC(+o.year,+o.month-1,+o.day));const wd=base.getUTCDay();base.setUTCDate(base.getUTCDate()-((wd+6)%7)+off*7);return base}
+function slotDate(ws,sl){const d=new Date(ws);d.setUTCDate(d.getUTCDate()+((sl.d+6)%7));const[hh,mm]=sl.t.split(':').map(Number);return zoned(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),hh,mm,NY)}
+const pubTime=l=>new Date(l.publishAt||(l.privacy==='public'?l.at:0)||0);
+function slotState(ch,sl,ws){const when=slotDate(ws,sl),day=nyYmd(when);const v=liveLog().find(l=>l.ch===ch&&evState(l)!=='priv'&&nyYmd(pubTime(l))===day);
+ return{when,v,st:v?'done':when.getTime()<Date.now()?'miss':'need'}}
+const locTxt=d=>d.toLocaleString('ru-RU',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+const sortSc=sc=>sc.slice().sort((a,b)=>((a.d+6)%7)-((b.d+6)%7)||a.t.localeCompare(b.t));
+let SCH_INIT=false;
+function renderSched(){const box=$('#schgrid');if(!box)return;if(!SCH_INIT&&CH.length){SCH_INIT=true;const w0=nyWeekStart(0);if(!CH.some(c=>schedOf(c).some(sl=>slotDate(w0,sl).getTime()>Date.now())))SCHW=1}const ws=nyWeekStart(SCHW),we=new Date(ws);we.setUTCDate(we.getUTCDate()+6);
+ const md=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'});$('#sch-rng').textContent=(SCHW===0?'Эта неделя: ':SCHW===1?'Следующая: ':'')+(ws.getUTCMonth()===we.getUTCMonth()?ws.getUTCDate():md(ws))+' – '+md(we);
+ if(!CH.length){box.innerHTML='<div class="empty">Подключите каналы, и здесь появится недельный график.</div>';$('#sch-sum').textContent='';return}
+ let tot=0,dn=0;
+ box.innerHTML=CH.map(c=>{const editing=SCHED_EDIT===c.ytId,sc=sortSc(editing&&SEDIT?SEDIT:schedOf(c)),states=sc.map(sl=>slotState(c.ytId,sl,ws));tot+=sc.length;const k=states.filter(x=>x.st==='done').length;dn+=k;
+  const slots=sc.map((sl,i)=>{const x=states[i],lbl=x.st==='done'?'Вышло: '+cut(x.v.title):x.st==='miss'?'Пропущено':'Нужно видео';
+   return `<button class="slot ${x.st}${sl.d===5||sl.d===6||sl.d===0?' weekend':''}" data-act="${x.st==='done'?'slotopen':'slotuse'}" data-ch="${esc(c.ytId)}" data-w="${x.when.getTime()}"${x.v?` data-id="${esc(x.v.id)}"`:''}><b>${WDS[sl.d]} ${esc(sl.t)} NY</b><span>у вас ${esc(locTxt(x.when))}</span><span class="sst">${esc(lbl)}</span></button>`}).join('');
+  const ed=editing?`<div class="schedit"><span class="sub">Дни и время по Нью-Йорку. Красная точка: пятница и выходные, когда зрителей больше всего.</span>${SEDIT.map((sl,i)=>`<div class="er"><select class="inp" data-sd="${i}">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${d===sl.d?' selected':''}>${WDL[d]}</option>`).join('')}</select><input class="inp" type="time" data-stime="${i}" value="${esc(sl.t)}"><button class="btn mini" data-act="schdel" data-i="${i}">Убрать</button></div>`).join('')}
+   <div class="er"><button class="btn mini" data-act="schadd">+ Слот</button><button class="btn mini" data-act="schdef">Вернуть стандартный</button><span style="flex:1"></span><button class="btn primary" data-act="schsave" data-ch="${esc(c.ytId)}">Сохранить график</button><button class="btn" data-act="schcancel">Отмена</button></div></div>`:'';
+  return `<div class="schrow"><div class="schch"><b>${esc(c.title)}</b><span class="sub">${k} из ${sc.length} на неделе</span></div><div class="slots">${slots}</div><button class="btn mini" data-act="schedit" data-ch="${esc(c.ytId)}">${editing?'Свернуть':'Изменить'}</button>${ed}</div>`}).join('');
+ $('#sch-sum').textContent=`вышло ${dn} из ${tot} ${plural2(tot,['ролика','роликов','роликов'])}`}
+function readSedit(){if(!SEDIT)return;document.querySelectorAll('[data-sd]').forEach(el=>{if(SEDIT[+el.dataset.sd])SEDIT[+el.dataset.sd].d=+el.value});document.querySelectorAll('[data-stime]').forEach(el=>{if(SEDIT[+el.dataset.stime]&&/^\d\d:\d\d$/.test(el.value))SEDIT[+el.dataset.stime].t=el.value})}
+function useSlot(ch,w){const d=new Date(+w);if(d.getTime()<Date.now()+10*60000){toast('Этот слот уже прошёл');return}if(SEL!==ch)selectCh(ch);setVal('priv','schedule');$('#schedbox').hidden=false;$('#f-when').value=whenStr(d);counters();validate();drawPick('f');$('#form').scrollIntoView({behavior:'smooth',block:'start'});toast('Время подставлено: '+fmtLoc(d))}
+const nextSlots=(ch,n)=>{const c=chOf(ch);if(!c)return[];const out=[];for(let w=0;w<3&&out.length<n;w++){const ws=nyWeekStart(w);schedOf(c).map(sl=>slotState(ch,sl,ws)).filter(x=>x.st==='need'&&x.when.getTime()>Date.now()+10*60000).sort((a,b)=>a.when-b.when).forEach(x=>{if(out.length<n)out.push(x.when)})}return out};
+function schAct(a,b){
+ if(a==='schprev'){SCHW--;renderSched()}else if(a==='schnext'){SCHW++;renderSched()}
+ else if(a==='slotuse')useSlot(b.dataset.ch,b.dataset.w);else if(a==='slotopen')openEv(b.dataset.id);
+ else if(a==='schedit'){SCHED_EDIT=SCHED_EDIT===b.dataset.ch?'':b.dataset.ch;SEDIT=SCHED_EDIT?JSON.parse(JSON.stringify(schedOf(chOf(SCHED_EDIT)))):null;renderSched()}
+ else if(a==='schcancel'){SCHED_EDIT='';SEDIT=null;renderSched()}
+ else if(a==='schadd'){readSedit();SEDIT.push({d:0,t:'19:00'});renderSched()}
+ else if(a==='schdel'){readSedit();if(SEDIT.length>1)SEDIT.splice(+b.dataset.i,1);renderSched()}
+ else if(a==='schdef'){SEDIT=JSON.parse(JSON.stringify(DEF_SCHED));renderSched()}
+ else if(a==='schsave'){readSedit();const id=b.dataset.ch,sc=SEDIT.filter(x=>/^\d\d:\d\d$/.test(x.t)).map(x=>({d:+x.d,t:x.t}));const c=chOf(id);if(c)c.schedule=sc;db.collection('tasks').doc('yt_'+id).set({schedule:sc,scheduleBy:me,scheduleAt:Date.now()},{merge:true}).then(()=>toast('График сохранён для всей команды')).catch(e=>toast('Не сохранилось: '+e.message));SCHED_EDIT='';SEDIT=null;renderSched()}
+ else return false;return true}
+
 /* ---- профиль канала ---- */
 let PROF={id:'',bs:null,kids:null};
 const kwSplit=s=>{const out=[];const re=/"([^"]+)"|(\S+)/g;let m;while((m=re.exec(s||'')))out.push(m[1]||m[2]);return out};
@@ -565,6 +636,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='rmh'){HASH.splice(+b.dataset.i,1);drawChips()}else if(a==='rmt'){TAGS.splice(+b.dataset.i,1);drawChips()}
  else if(a==='addloc'){LOCS.push({lang:$('#f-lang').value==='en'?'ru':'en',title:'',desc:''});drawLocs()}else if(a==='rmloc'){LOCS.splice(+b.dataset.i,1);drawLocs()}
  else if(a==='sdday'||a==='sdtime'||a==='sdnext')sdAct(a,b.dataset.p,b.dataset.v);
+ else if(a==='sdslot'){const pp=b.dataset.p;whenInput(pp).value=whenStr(new Date(+b.dataset.w));if(pp==='f'){counters();validate()}drawPick(pp)}
+ else if(schAct(a,b)){}
  else if(a==='ev')openEv(id);else if(a==='rsclose')$('#rs').close();else if(a==='rsmove')rsApply('move');else if(a==='rsnow')rsApply('now');
  else if(a==='calprev'){CALW--;renderPlan()}else if(a==='calnext'){CALW++;renderPlan()}else if(a==='caltoday'){CALW=0;renderPlan()}
  else if(a==='profload')loadProf();else if(a==='profsave')saveProf();
