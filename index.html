@@ -493,6 +493,10 @@ body{font-family:Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .ap .ax:hover{opacity:1;background:var(--col)}
 .ap .axall{background:none;border:1px solid var(--line)}
 .ap button,.ap .abtn{border-radius:8px}
+.moredone{border:1px dashed var(--line);background:none;border-radius:10px;min-height:40px;font-weight:600;font-size:14px;color:var(--mute)}
+.moredone:hover{border-color:var(--ink);color:var(--ink)}
+.card.just{outline:3px solid var(--blue);outline-offset:2px;transition:outline-color .6s}
+@media(prefers-reduced-motion:reduce){.card.just{transition:none}}
 /* курсоры */
 #curs{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
 .cur{position:absolute;left:0;top:0;transition:transform .12s linear,opacity .25s;will-change:transform}
@@ -511,7 +515,6 @@ body{font-family:Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 <nav class="tabs" aria-label="Разделы"><button data-act="view" data-view="board">Задачи</button><button data-act="view" data-view="scripts">Сценарии</button><button data-act="view" data-view="calls">Созвоны</button><button data-act="view" data-view="assets">Assets</button></nav>
 <div class="right"><span id="online" class="online"></span><span id="sync">Подключаюсь…</span><a class="btn ghost" href="upload/">Загрузка видео</a><button class="btn me" id="meBtn" data-act="me">Кто я?</button><button class="btn primary" data-act="new">+ Задача</button></div>
 </header>
-<section id="day" class="day band" aria-label="Сегодня по часам" data-anchor="day"></section>
 <div id="alert" class="alert band" hidden role="status"></div>
 <div id="tools" class="filters band" data-anchor="tools"><input id="q" type="search" placeholder="Поиск по задачам" aria-label="Поиск по задачам"><div class="people" id="people" role="group" aria-label="Чьи задачи"></div><div id="chips"></div></div>
 <main id="board" class="board" aria-label="Доска задач"></main>
@@ -775,7 +778,7 @@ async function saveAssetForm(form){if(!db){toast('Нет связи с базо�
   await db.collection('tasks').doc(id).set(v,{merge:true});APEND=null;close();toast('Сохранено в Assets')}
  catch(e){console.error(e);btn.disabled=false;btn.textContent='Сохранить';toast('Не удалось сохранить, проверьте интернет')}}
 async function assetBlobURL(a){const s=await getFile(a);if(!s)throw new Error('empty');const r=await fetch(s);return URL.createObjectURL(await r.blob())}
-function startAssets(){db.collection('tasks').where('status','==','asset').onSnapshot(q=>{AS=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));backfill();if(UI.view==='assets'||UI.view==='scripts')redraw();else renderDay()},e=>console.error(e))}
+function startAssets(){db.collection('tasks').where('status','==','asset').onSnapshot(q=>{AS=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));backfill();if(UI.view==='assets'||UI.view==='scripts')redraw()},e=>console.error(e))}
 document.addEventListener('paste',async e=>{const cd=e.clipboardData;if(!cd)return;const files=[...cd.files||[]];
  if($('#af')&&!$('#modal').hidden){if(files.length){e.preventDefault();takeFile(files[0])}return}
  if(UI.view!=='assets'||!$('#modal').hidden)return;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))return;
@@ -920,13 +923,17 @@ async function downloadBackup(){toast('Собираю копию…');let dump;
   toast('Копия скачана: '+(dump.tasks?Object.keys(dump.tasks).length+' записей':'локальные данные'))}catch(e){console.error(e);toast('Не удалось собрать копию')}}
 
 /* ---- отрисовка ---- */
-function match(t){const q=UI.q.trim().toLowerCase();return(!UI.hot||isHot(t))&&(!UI.blk||t.blocked)&&(!UI.who||has(t,UI.who))&&(UI.ch==='*'||t.ch===UI.ch)&&(!q||(t.title+' '+(t.desc||'')).toLowerCase().includes(q))}
+let JUST='';
+function markDone(k,ns){if(ns==='done'&&k.status!=='done')k.doneAt=Date.now();else if(ns!=='done')delete k.doneAt}
+const doneToday=t=>t.status==='done'&&t.doneAt&&ymd(new Date(t.doneAt))===TODAY;
+function match(t){const q=UI.q.trim().toLowerCase();return(!UI.hot||isHot(t)||doneToday(t)||t.id===JUST)&&(!UI.blk||t.blocked)&&(!UI.who||has(t,UI.who))&&(UI.ch==='*'||t.ch===UI.ch)&&(!q||(t.title+' '+(t.desc||'')).toLowerCase().includes(q))}
 function card(t){const n=(t.comments||[]).length;
 const ht=heat(t);return `<article class="card${t.status==='done'?' done':''}${ht?' '+ht:''}${unread(t).length?' unread':''}${t.blocked&&t.status!=='done'?' isblk':''}" draggable="true" tabindex="0" data-id="${esc(t.id)}"><div class="meta">${chTag(t.ch)}<span>${esc(t.type)}</span>${prio(t.prio)}</div>${ht?`<div class="nudge">${esc(pick(ht==='fire'?NUDGE_LATE:NUDGE_TODAY,t.id))}</div>`:''}<h3>${esc(t.title)}</h3>${(()=>{const b=blocker(t);return b?`<div class="wait">После: ${esc(short(b.title))}</div>`:''})()}${t.blocked?`<div class="blk">Заблокировано${t.blockedWhy?': '+esc(t.blockedWhy):''}</div>`:''}${t.next&&t.status!=='done'?`<div class="nxt"><b>Дальше:</b> ${esc(t.next)}</div>`:''}${lastBubble(t)}<div class="foot">${whoAv(t)}<span>${esc(whoName(t))}</span>${n?`<span class="ccount${unread(t).length?' new':''}">${CBUB}${n}</span>`:''}${dueTxt(t)}</div></article>`}
-function renderBoard(){$('#board').innerHTML=COLS.map(([k,name,c],i)=>{const ts=S.tasks.filter(t=>stOf(t)===k&&match(t)).sort((a,b)=>a.order-b.order);
-return `<section class="col" data-col="${esc(k)}" style="--cc:${col(c)}"><div class="colh">${COLEDIT===k?`<input class="inp cren" data-coledit="${esc(k)}" value="${esc(name)}" aria-label="Название колонки" maxlength="40">`:`<h2><button class="ctitle" data-act="colren" data-col="${esc(k)}" title="Переименовать">${esc(name)}</button></h2>`}<span class="cnt">${ts.length}</span><button class="add" data-act="new" data-st="${esc(k)}" aria-label="Добавить задачу в колонку ${esc(name)}">+</button><button class="cmenu" data-act="colmenu" data-col="${esc(k)}" aria-label="Действия с колонкой ${esc(name)}" aria-expanded="${COLMENU===k}">⋯</button>${COLMENU===k?colMenu(k,i):''}</div>${ts.map(card).join('')||'<div class="empty">Перетащите сюда задачу</div>'}</section>`}).join('')+(ADDCOL?`<form class="addcolf" data-form="addcol"><input class="inp" id="newcol" placeholder="Название колонки" maxlength="40" aria-label="Название новой колонки"><div class="acts"><button class="btn primary" type="submit">Добавить</button><button class="btn" type="button" data-act="addcolx">Отмена</button></div></form>`:'<button class="addcol" data-act="addcol">+ Колонка</button>');
- const ce=$('[data-coledit]');if(ce&&document.activeElement!==ce){ce.focus();ce.select()}const nc=$('#newcol');if(nc&&document.activeElement!==nc)nc.focus()}
-let COLEDIT='',COLMENU='',ADDCOL=false;
+function renderBoard(){$('#board').innerHTML=COLS.map(([k,name,c],i)=>{let ts=S.tasks.filter(t=>stOf(t)===k&&match(t)).sort((a,b)=>a.order-b.order),more=0;const tot=ts.length;
+ if(k==='done'&&!UI.doneAll&&ts.length>8){const keep=ts.slice(0,6);if(JUST&&!keep.some(t=>t.id===JUST)){const j=ts.find(t=>t.id===JUST);if(j)keep.unshift(j)}more=ts.length-keep.length;ts=keep}
+return `<section class="col" data-col="${esc(k)}" style="--cc:${col(c)}"><div class="colh">${COLEDIT===k?`<input class="inp cren" data-coledit="${esc(k)}" value="${esc(name)}" aria-label="Название колонки" maxlength="40">`:`<h2><button class="ctitle" data-act="colren" data-col="${esc(k)}" title="Переименовать">${esc(name)}</button></h2>`}<span class="cnt">${tot}</span><button class="add" data-act="new" data-st="${esc(k)}" aria-label="Добавить задачу в колонку ${esc(name)}">+</button><button class="cmenu" data-act="colmenu" data-col="${esc(k)}" aria-label="Действия с колонкой ${esc(name)}" aria-expanded="${COLMENU===k}">⋯</button>${COLMENU===k?colMenu(k,i):''}</div>${ts.map(card).join('')||'<div class="empty">Перетащите сюда задачу</div>'}${more?`<button class="moredone" data-act="doneall">Показать ещё ${more}</button>`:k==='done'&&UI.doneAll&&tot>8?'<button class="moredone" data-act="doneall">Свернуть</button>':''}</section>`}).join('')+(ADDCOL?`<form class="addcolf" data-form="addcol"><input class="inp" id="newcol" placeholder="Название колонки" maxlength="40" aria-label="Название новой колонки"><div class="acts"><button class="btn primary" type="submit">Добавить</button><button class="btn" type="button" data-act="addcolx">Отмена</button></div></form>`:'<button class="addcol" data-act="addcol">+ Колонка</button>');
+ const ce=$('[data-coledit]');if(ce&&document.activeElement!==ce){ce.focus();ce.select()}if(JUST){const jc=$('.card[data-id="'+CSS.escape(JUST)+'"]');if(jc){jc.classList.add('just');const r=jc.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)jc.scrollIntoView({block:'nearest',behavior:'smooth'})}JUST_T&&clearTimeout(JUST_T);JUST_T=setTimeout(()=>{JUST='';document.querySelectorAll('.card.just').forEach(x=>x.classList.remove('just'))},2600)}const nc=$('#newcol');if(nc&&document.activeElement!==nc)nc.focus()}
+let COLEDIT='',COLMENU='',ADDCOL=false,JUST_T=0;
 function colMenu(k,i){const n=COLS.length,cnt=S.tasks.filter(t=>stOf(t)===k).length;return `<div class="cpop" role="menu"><button role="menuitem" data-act="colren" data-col="${esc(k)}">Переименовать</button><button role="menuitem" data-act="colcolor" data-col="${esc(k)}"><i class="st" style="--c:${col(COLS[i][2])}"></i>Сменить цвет</button><button role="menuitem" data-act="colmove" data-col="${esc(k)}" data-d="-1"${i===0?' disabled':''}>Сдвинуть левее</button><button role="menuitem" data-act="colmove" data-col="${esc(k)}" data-d="1"${i===n-1?' disabled':''}>Сдвинуть правее</button>${k==='done'?'<span class="cnote">«Готово» удалить нельзя: по ней видно, что задача выполнена</span>':`<button role="menuitem" class="danger" data-act="coldel2" data-col="${esc(k)}">Удалить колонку${cnt?` (${cnt} ${plural(cnt,['задача переедет','задачи переедут','задач переедут'])})`:''}</button>`}</div>`}
 function saveCols(L,msg){L=L.map(c=>({id:c.id,name:(c.name||'').trim()||'Без названия',color:col(c.color)}));if(!L.some(c=>c.id==='done'))L.push({id:'done',name:'Готово',color:'#00a862'});const ids=L.map(c=>c.id),fb=(L.find(c=>c.id!=='done')||L[0]).id;
  setCols(L);change(x=>{x.cols=JSON.parse(JSON.stringify(L));x.tasks.forEach(t=>{if(!ids.includes(t.status))t.status=fb})},msg)}
@@ -952,7 +959,7 @@ const chs=`<section><h2>Каналы и ниши</h2><div class="cgrid">${S.chan
 $('#team').innerHTML=chs+flow+`<section><h2>Люди и задачи</h2><p class="sub" style="margin-bottom:12px">У каждого может быть несколько ролей: задачу можно дать любому, а роли ниже показывают, кто за что отвечает в первую очередь.</p><div class="pgrid">${cards}</div></section>`}
 function render(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===UI.view));
 if(!['board','scripts','calls','assets'].includes(UI.view))UI.view='board';const v=UI.view,b=v==='board';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.view===v));$('#board').hidden=!b;$('#tools').hidden=!b;$('#note').hidden=!b;$('#team').hidden=true;$('#calls').hidden=v!=='calls';$('#assets').hidden=v!=='assets';$('#scripts').hidden=v!=='scripts';
-renderDay();if(b){renderPeople();renderChips();renderBoard()}else if(v==='calls')renderCalls();else if(v==='assets'||v==='scripts')renderAssets();dirtyTeam=false;renderBoardSide();renderAlert();renderOnline();curSoon();
+if(b){renderPeople();renderChips();renderBoard()}else if(v==='calls')renderCalls();else if(v==='assets'||v==='scripts')renderAssets();dirtyTeam=false;renderBoardSide();renderAlert();renderOnline();curSoon();
 if(document.activeElement!==$('#q'))$('#q').value=UI.q}
 const saveUI=()=>st('studio-ui',UI);
 
@@ -963,7 +970,7 @@ function renderScripts(){$('#assets').innerHTML='';const chs=[['*','Все ка�
 
 /* ---- лента дня: дедлайны, созвон и публикации по часам ---- */
 const WDF=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
-function renderDay(){const el=$('#day');if(!el)return;const now=new Date(),nowM=now.getHours()*60+now.getMinutes(),pc=m=>(Math.max(0,Math.min(1440,m))/1440*100).toFixed(3)+'%';
+function renderDay(){return;const el=$('#day');if(!el)return;const now=new Date(),nowM=now.getHours()*60+now.getMinutes(),pc=m=>(Math.max(0,Math.min(1440,m))/1440*100).toFixed(3)+'%';
  const ev=[];
  S.tasks.filter(t=>t.due===TODAY&&t.status!=='done').forEach(t=>{const[h,m]=(t.dueTime||'23:59').split(':').map(Number);ev.push({m:h*60+m,k:'task',mine:!!me&&has(t,me),id:t.id,lbl:t.title,tm:t.dueTime||'до конца дня'})});
  const nx=nextCall();if(nx&&ymd(nx)===TODAY)ev.push({m:nx.getHours()*60+nx.getMinutes(),k:'call',lbl:'Созвон',tm:hm(nx)});
@@ -1066,6 +1073,7 @@ if(a==='view'){UI.view=b.dataset.view;saveUI();render()}
 else if(a==='who'){UI.who=UI.who===id?'':id;saveUI();render()}
 else if(a==='ch'){UI.ch=UI.ch===id&&id!=='*'?'*':id;saveUI();render()}
 else if(a==='hot'){UI.hot=!UI.hot;saveUI();render()}
+else if(a==='doneall'){UI.doneAll=!UI.doneAll;saveUI();renderBoard()}
 else if(a==='new'){if(!canEdit())return;const pre={status:b.dataset.st||defSt()};if(b.dataset.who)pre.who=[b.dataset.who];openTask(null,pre)}
 else if(a==='open')openTask(id);
 else if(a==='aprio'){const x=AS.find(x=>x.id===id);if(x&&db){x.prio=!x.prio;renderAssets();db.collection('tasks').doc(id).update({prio:x.prio}).then(()=>toast(x.prio?'Канал отмечен приоритетным':'Канал больше не приоритетный')).catch(()=>toast('Не удалось сохранить'))}}
@@ -1142,7 +1150,7 @@ else if(a==='del'){if(!canEdit())return;if(!b.dataset.sure){b.dataset.sure='1';b
 document.addEventListener('submit',e=>{if(e.target.id!=='tf')return;e.preventDefault();if(!canEdit())return;
 const id=e.target.dataset.id;if(!g('f-title').trim()){$('#f-title').focus();toast('Впишите название задачи');return}
 const v={title:g('f-title').trim(),desc:g('f-desc').trim(),who:[...document.querySelectorAll('#f-who .wp[aria-pressed=true]')].map(x=>x.dataset.id),ch:g('f-ch'),type:g('f-type'),status:g('f-st'),prio:Number(g('f-pr')),due:g('f-due'),dueTime:g('f-time')||'',after:g('f-after')||'',next:(g('f-next')||'').trim(),blocked:!!($('#f-blk')||{}).checked,blockedWhy:($('#f-blk')||{}).checked?(g('f-blkw')||'').trim():''},nid=id||uid(),by=me||'';
-close();change(x=>{let t=x.tasks.find(t=>t.id===nid);const isNew=!t;if(!t){t={id:nid,comments:[],created:TODAY,by,order:0};x.tasks.push(t)}const ps=t.status;Object.assign(t,v);if(isNew||ps!==t.status)t.order=maxOrderIn(x,t.status,nid)+1},id?'Задача сохранена':'Задача создана')});
+close();change(x=>{let t=x.tasks.find(t=>t.id===nid);const isNew=!t;if(!t){t={id:nid,comments:[],created:TODAY,by,order:0};x.tasks.push(t)}const ps=t.status;Object.assign(t,v);if(isNew||ps!==t.status){t.status=ps;markDone(t,v.status);t.status=v.status;t.order=v.status==='done'?Math.min(0,...x.tasks.filter(k=>k.status==='done'&&k.id!==nid).map(k=>k.order||0))-1:maxOrderIn(x,t.status,nid)+1;JUST=nid}},id?'Задача сохранена':'Задача создана')});
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset,v=el.value;
 if(d.role)change(x=>{const p=x.people.find(p=>p.id===d.role);if(p)p.role=v.trim()},'Роль сохранена');
 else if(d.duties)change(x=>{const p=x.people.find(p=>p.id===d.duties);if(p)p.duties=v.trim()},'Сохранено');
@@ -1157,7 +1165,7 @@ bd.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(!c)return
 bd.addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c)return;e.preventDefault();c.classList.remove('over');
 const id=e.dataTransfer.getData('text/plain'),t=T(id);if(!t)return;const s=c.dataset.col,list=S.tasks.filter(x=>x.status===s&&x!==t).sort((a,b)=>a.order-b.order),tg=e.target.closest('.card');let o;
 if(tg&&tg.dataset.id!==id){const i=list.findIndex(x=>x.id===tg.dataset.id);o=i<=0?(list[0]?list[0].order-1:1):(list[i-1].order+list[i].order)/2}else o=(list.length?list[list.length-1].order:0)+1;
-const moved=t.status!==s;change(x=>{const k=x.tasks.find(k=>k.id===id);if(k){k.status=s;k.order=o}},moved?`«${short(t.title)}» → ${COLS.find(x=>x[0]===s)[1]}`:'')});
+const moved=t.status!==s;if(moved&&s==='done'&&!tg)o=Math.min(0,...list.map(x=>x.order||0))-1;JUST=id;change(x=>{const k=x.tasks.find(k=>k.id===id);if(k){if(moved)markDone(k,s);k.status=s;k.order=o}},moved?`«${short(t.title)}» → ${COLS.find(x=>x[0]===s)[1]}`:'')});
 
 /* ---- запуск ---- */
 render();
