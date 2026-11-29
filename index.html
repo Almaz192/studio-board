@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Доска студии</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday work tool for a small video team
    IDEA a studio production board: each card is a video job moving toward publish
@@ -370,36 +370,160 @@ textarea.stext{min-height:280px}
 .ccard p{margin:0;font-size:15px}
 .banner{background:var(--redsoft);color:var(--ink);padding-block:10px;font-size:14px;margin:0}
 .banner b{font-weight:600}
+
+/* ==== редизайн: «монтажная» ====
+   ground studio grey, white cards in recessed column trays, ink type,
+   rec red for actions + playhead, amber for today's deadlines, blue for talk.
+   One loud element: the dark day timeline under the header. */
+:root{--bg:light-dark(#eceef1,#111317);--col:light-dark(#e0e3e8,#191c21);--card:light-dark(#ffffff,#22262d);--line:light-dark(#d2d6dd,#323843);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5b6270,#9aa1ae);--red:#ff3b30;--redsoft:light-dark(#ffe0de,#3a1614);--amber:#f5a300;--blue:light-dark(#2f55ff,#7d95ff);--track:#16181d;--disp:Unbounded,Onest,system-ui,sans-serif}
+body{font-family:Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.top{padding-block:14px 12px;gap:10px 28px}
+.brand{margin-right:0;gap:10px}
+.brand h1{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:-.01em}
+.rec{width:12px;height:12px;background:var(--red);box-shadow:0 0 0 4px var(--redsoft)}
+.tabs{background:none;padding:0;gap:2px;border-radius:0;margin-right:auto}
+.tabs button{border-radius:8px;padding:8px 12px;font-weight:600;font-size:15px;color:var(--mute);position:relative}
+.tabs button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.tabs button[aria-selected=true]{background:none;box-shadow:none;color:var(--ink)}
+.tabs button[aria-selected=true]::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px;background:var(--red)}
+.right{gap:8px}
+.btn{border-radius:10px;background:var(--card);border-color:var(--line);font-weight:600;font-size:15px}
+.btn.ghost{background:transparent;color:inherit;text-decoration:none}
+.btn.me{padding-left:6px}
+.primary{background:var(--red);border-color:var(--red)}
+.primary:hover{background:#e02a20;border-color:#e02a20}
+#sync{order:-1}
+.online{gap:8px;color:var(--mute)}
+.online .avs .av{width:24px;height:24px;font-size:12px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px #00c46a}
+.online .avs .av+.av{margin-left:2px}
+/* лента дня */
+.day{display:grid;grid-template-columns:minmax(150px,auto) minmax(0,1fr);gap:20px;align-items:stretch;background:var(--track);color:#e9ebef;padding-block:12px 10px}
+.dl{display:grid;align-content:center;gap:1px;line-height:1.25}
+.dl b{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:-.01em}
+.dl span{font-size:14px;color:#b7bcc6}
+.dl small{font-size:13px;color:#8d93a0}
+.od{justify-self:start;margin-top:6px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;min-height:30px}
+.ruler{position:relative;min-height:84px;border-bottom:1px solid #3a3f4a;margin-bottom:16px}
+.ruler .past{position:absolute;left:0;bottom:0;height:10px;background:repeating-linear-gradient(90deg,#3a3f4a 0 1px,transparent 1px 6px);opacity:.7}
+.tk{position:absolute;bottom:-17px;transform:translateX(-50%);font-size:11px;color:#8d93a0;font-variant-numeric:tabular-nums}
+.tk::before{content:'';position:absolute;left:50%;top:-10px;width:1px;height:8px;background:#4a505c}
+.tk:first-child{transform:none}.tk:first-child::before{left:0}
+.now{position:absolute;top:0;bottom:-1px;width:2px;margin-left:-1px;background:var(--red);z-index:3}
+.now::before{content:'';position:absolute;top:-4px;left:-5px;border:6px solid transparent;border-top:8px solid var(--red);border-bottom:0}
+.now span{position:absolute;bottom:2px;left:6px;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:0 5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pin{position:absolute;bottom:0;width:2px;margin-left:-1px;border:0;padding:0;background:var(--pc,#f5a300);height:14px;z-index:2;cursor:default}
+.pin.row0{height:58px}.pin.row1{height:40px}.pin.row2{height:22px}
+.pin.task{--pc:var(--amber);cursor:pointer}
+.pin.call{--pc:#7d95ff}
+.pin.pub{--pc:#ff6b61}
+.pin.gone{opacity:.45}
+.pin::after{content:'';position:absolute;bottom:-4px;left:-3px;width:8px;height:8px;border-radius:50%;background:var(--pc)}
+.pin.pub::after{border-radius:1px;transform:rotate(45deg)}
+.pl{position:absolute;top:-2px;left:4px;white-space:nowrap;font-size:12px;font-weight:600;line-height:18px;color:#f2f3f6;background:color-mix(in srgb,var(--pc) 24%,#1d2026);border-left:2px solid var(--pc);border-radius:0 5px 5px 0;padding:0 7px 0 6px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.pin.r .pl{border-left:0;border-right:2px solid var(--pc);border-radius:5px 0 0 5px}
+.pin.r .pl{left:auto;right:5px}
+.pin.mine .pl{font-weight:800;color:#fff}
+.pin.task:hover .pl,.pin.task:focus-visible .pl{background:var(--pc);color:#15171c}
+.pin.gone .pl{opacity:.6}
+/* фильтры */
+.filters{padding-block:14px 12px;gap:10px}
+#q,#aq{background:var(--card);border-color:var(--line);border-radius:10px;max-width:280px}
+.people{display:flex;gap:4px;padding:0;overflow-x:auto;flex-wrap:nowrap}
+.pf{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:none;border-radius:999px;padding:4px 10px 4px 4px;min-height:38px;font-weight:600;font-size:14px;color:var(--ink)}
+.pf:first-child{padding-left:12px}
+.pf:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.pf[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pf .n{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pf[aria-pressed=true] .n{color:inherit;opacity:.7}
+.pf .avw .on{border-color:var(--bg)}
+.chip{background:transparent;border-color:var(--line);font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* доска */
+.board{gap:14px;grid-auto-columns:minmax(272px,1fr)}
+.col{background:var(--col);border-radius:14px;padding:8px;gap:8px;border-top:3px solid var(--cc,#9aa3b2)}
+.colh{position:relative;gap:4px;padding:2px 0 2px 4px;min-height:40px}
+.colh h2{font-size:15px;margin:0;min-width:0}
+.ctitle{border:0;background:none;padding:6px 6px;border-radius:7px;font-weight:700;font-size:15px;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctitle:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.cren{min-height:36px;padding:4px 8px;font-weight:700;font-size:15px;flex:1}
+.colh .cnt{font-size:13px;padding-left:2px}
+.add{margin-left:auto;width:34px;height:34px;font-size:20px;border-radius:8px}
+.cmenu{border:0;background:none;width:34px;height:34px;border-radius:8px;color:var(--mute);font-size:18px;line-height:1;letter-spacing:1px}
+.cmenu:hover,.cmenu[aria-expanded=true]{background:var(--card);color:var(--ink)}
+.cpop{position:absolute;right:0;top:40px;z-index:6;display:grid;min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgb(0 0 0/.18)}
+.cpop button{display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:9px 10px;border-radius:8px;font-size:14px;min-height:40px;color:var(--ink)}
+.cpop button:hover:not([disabled]){background:var(--col)}
+.cpop button[disabled]{color:var(--mute);opacity:.5;cursor:default}
+.cpop .danger{color:var(--red)}
+.cnote{font-size:12px;color:var(--mute);padding:8px 10px;line-height:1.35}
+.addcol{border:2px dashed var(--line);border-radius:14px;min-height:56px;align-self:start;font-size:15px;background:none}
+.addcolf{display:grid;gap:8px;background:var(--col);border-radius:14px;padding:10px;align-self:start;border-top:3px solid var(--mute)}
+.card{border-radius:10px;border-color:var(--line);padding:10px 12px 11px}
+.card:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.card h3{font-size:15px;font-weight:600}
+.card.drag{opacity:.35}
+.card.fire{border-color:var(--red)}
+.card.hot{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+.card.hot .nudge{color:#b87800}
+.empty{border-radius:10px;background:transparent}
+.note{padding-top:2px}
+/* разделы */
+.assets{padding-top:18px}
+.ahead{gap:8px 14px;align-items:baseline}
+.ahead h2,.vtitle{font-family:var(--disp);font-weight:700;font-size:26px;letter-spacing:-.015em;margin:0}
+.ahead .btn{margin-left:auto;align-self:center}
+.asubs{background:none;padding:0;gap:2px}
+.asubs button{border-radius:8px;color:var(--mute)}
+.asubs button[aria-selected=true]{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.vcol{background:var(--col);border-radius:14px;padding:8px;border-top:3px solid var(--cc,#9aa3b2)}
+.vcard{border-radius:10px}
+.next .big{font-family:var(--disp);font-weight:700;letter-spacing:-.02em}
+.next{background:var(--track);color:#eceef2}
+.pcard,.acard,.gen,.hguide{border-radius:14px}
+.sheet{background:var(--card)}
+.inp{background:var(--card)}
+.alert{padding-block:8px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:inset 4px 0 0 var(--red);font-size:14px;gap:4px}
+.alert.calm{background:var(--card);color:var(--ink);box-shadow:inset 4px 0 0 var(--blue)}
+.ap{gap:6px 8px}
+.ap b{font-weight:700;margin-right:4px}
+.alert:not(.calm) .ap:first-child b{color:var(--red)}
+.ap button,.ap .abtn{background:var(--col);color:var(--ink);border:1px solid transparent;border-radius:8px;min-height:32px;padding:4px 10px;font-weight:600;font-size:13px}
+.ap button:hover,.ap .abtn:hover{border-color:var(--line);background:var(--card)}
+.ap .ax{background:none;border:0;opacity:.6;min-width:32px;padding:0;font-size:20px}
+.ap .ax:hover{opacity:1;background:var(--col)}
+.ap .axall{background:none;border:1px solid var(--line)}
+.ap button,.ap .abtn{border-radius:8px}
+/* курсоры */
+#curs{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.cur{position:absolute;left:0;top:0;transition:transform .12s linear,opacity .25s;will-change:transform}
+.cur svg{display:block;fill:var(--c);stroke:#fff;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgb(0 0 0/.25))}
+.cur span{position:absolute;left:14px;top:16px;background:var(--c);color:#fff;font-size:12px;font-weight:700;line-height:1;padding:4px 7px;border-radius:6px 6px 6px 2px;white-space:nowrap}
+.cur.off{opacity:0}
+.cur.idle span{opacity:.55}
+@media(max-width:900px){.top{gap:10px 16px}.tabs{order:3;width:100%;margin-right:0}.right{margin-left:auto}}
+@media(max-width:700px){.day{grid-template-columns:minmax(0,1fr);gap:8px}.dl{grid-template-columns:auto auto minmax(0,1fr);align-items:baseline;gap:8px}.dl small{grid-column:1/-1}.od{grid-column:1/-1;margin-top:0}.pl{display:none}.pin.row0,.pin.row1{height:22px}.ruler{min-height:34px}#sync{display:none}.btn.ghost{display:none}}
+@media(prefers-reduced-motion:reduce){.cur{transition:none}}
 </style></head><body>
 
 <p id="banner" class="banner band" hidden></p>
-<header class="top band">
-<div class="brand"><span class="rec" aria-hidden="true"></span><h1>Доска студии</h1></div>
-<nav class="tabs" aria-label="Разделы"><button data-act="view" data-view="board">Доска задач</button><button data-act="view" data-view="team">Команда и роли</button><button data-act="view" data-view="calls">Созвоны</button><button data-act="view" data-view="assets">Assets</button><button data-act="view" data-view="guide">Работа с Claude</button></nav>
-<div class="right"><span id="online" class="online"></span><span id="sync">Подключаюсь…</span><button class="btn" id="meBtn" data-act="me">Кто я?</button><a class="btn" href="upload/" style="text-decoration:none;color:inherit">Загрузка видео ↗</a><button class="btn" data-act="channels">Каналы</button><button class="btn" data-act="cols">Колонки</button><button class="btn" data-act="backup">Резервная копия</button><button class="btn primary" data-act="new">+ Новая задача</button></div>
+<header class="top band" data-anchor="top">
+<div class="brand"><span class="rec" aria-hidden="true"></span><h1>Студия</h1></div>
+<nav class="tabs" aria-label="Разделы"><button data-act="view" data-view="board">Задачи</button><button data-act="view" data-view="scripts">Сценарии</button><button data-act="view" data-view="calls">Созвоны</button><button data-act="view" data-view="assets">Assets</button></nav>
+<div class="right"><span id="online" class="online"></span><span id="sync">Подключаюсь…</span><a class="btn ghost" href="upload/">Загрузка видео</a><button class="btn me" id="meBtn" data-act="me">Кто я?</button><button class="btn primary" data-act="new">+ Задача</button></div>
 </header>
+<section id="day" class="day band" aria-label="Сегодня по часам" data-anchor="day"></section>
 <div id="alert" class="alert band" hidden role="status"></div>
-<div id="tools"><div class="people band" id="people"></div>
-<div class="filters band"><input id="q" type="search" placeholder="Поиск по задачам" aria-label="Поиск по задачам"><div id="chips"></div></div></div>
+<div id="tools" class="filters band" data-anchor="tools"><input id="q" type="search" placeholder="Поиск по задачам" aria-label="Поиск по задачам"><div class="people" id="people" role="group" aria-label="Чьи задачи"></div><div id="chips"></div></div>
 <main id="board" class="board" aria-label="Доска задач"></main>
 <main id="team" class="team band" hidden></main>
 <main id="calls" class="calls band" hidden></main>
+<main id="scripts" class="assets band" hidden></main>
 <main id="assets" class="assets band" hidden></main>
-<main id="guide" class="guide band" hidden>
-<section><h2>Как мы делаем видео с Claude</h2><p class="sub" style="margin-top:6px">Схема на старте. Меняем её, когда найдём способ лучше.</p></section>
-<ol class="gsteps">
-<li><div><h3>Три проекта Claude, по одному на канал</h3><p>History, What If и Generations. В инструкции проекта: ниша и рубрики, стиль, голос озвучки, формат ответа. В файлы проекта кладём сценарии-примеры, которые получились лучше всего.</p></div></li>
-<li><div><h3>Новый чат на каждое видео</h3><p>Внутри проекта канала пишем тему и получаем всё в одном чате: сценарий, список кадров с промптами для картинок, текст для озвучки, название, описание и хэштеги. Описание зависит от сценария, поэтому отдельный чат для описаний не нужен.</p></div></li>
-<li><div><h3>Голос, картинки и монтаж в своих сервисах</h3><p>Видео целиком Claude не делает. Озвучка в ElevenLabs, картинки в Nano Banana, сборка в CapCut или Premiere (подборка Said в задаче про инструменты). У каждого канала свой голос.</p></div></li>
-<li><div><h3>Своя платформа для загрузки на три канала</h3><p>Одна страница: выбрал канал → видео, превью, название, описание, хэштеги, время публикации → загрузка через YouTube Data API. Можно ставить публикацию по расписанию. Лимит API: 100 загрузок в день. Делаем после того, как созданы каналы.</p></div></li>
-<li><div><h3>Публикация прямо из чата Claude</h3><p>Подключаем платформу к Claude как свой коннектор (MCP): кидаешь в чат превью и описание, Claude публикует и перед каждой публикацией спрашивает подтверждение. Тяжёлые видеофайлы удобнее грузить сразу в платформу.</p></div></li>
-<li><div><h3>Пометка ИИ-контента</h3><p>Реалистичные сгенерированные видео YouTube просит помечать. В API для этого есть поле containsSyntheticMedia, его включаем в платформе.</p></div></li>
-</ol>
-<div class="gnote"><h3>Порядок задач</h3><p>Said создаёт каналы → Emir загружает оформление, Almaz делает платформу загрузки → публикация из чата. Сценарии Almanbet и проекты Claude можно делать параллельно. На доске такие связи видны по пометке «После: …» на карточке.</p></div>
-</main>
-<p class="note band" id="note">Задачи на старте разложены по ролям, их можно менять. Срок ставится в задаче: датой или кнопками «Завтра», «Через неделю». «Горят сроки» показывает просроченное и то, что надо сдать в ближайшие два дня. Задачи перетаскиваются между колонками мышкой, на телефоне статус меняется внутри задачи.</p>
+
+<p class="note band" id="note">Задачи перетаскиваются между колонками. Название колонки меняется нажатием на него, остальное в меню «⋯». На телефоне статус меняется внутри задачи.</p>
 <div id="player" class="player" hidden></div>
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="curs" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 
 <script type="application/json" id="seed">{"people": [{"id": "almaz", "name": "Almaz", "color": "#e5202e", "role": "Продюсер, руководитель", "duties": "Стратегия и контент-план трёх каналов. Раздаёт задачи, принимает готовые ролики, следит за сроками и статистикой."}, {"id": "almanbet", "name": "Almanbet", "color": "#2357ff", "role": "Монтажёр", "duties": "Монтаж роликов и Shorts, звук, цветокоррекция, шаблоны интро и титров, музыка без претензий по авторским правам."}, {"id": "said", "name": "Said", "color": "#00a862", "role": "Сценарист и ресёрч", "duties": "Ищет идеи и тренды, разбирает конкурентов, пишет сценарии и тексты для озвучки, готовит материалы к съёмке."}, {"id": "emir", "name": "Emir", "color": "#8a4dff", "role": "Дизайн и продвижение", "duties": "Оформление каналов, превью, названия, описания и теги (SEO), публикация по графику, ответы на комментарии."}], "channels": [{"id": "history", "name": "History", "color": "#b86e00", "niche": "Unique History и Unique Humans: необычные факты из истории и необычные люди, о которых мало кто знает."}, {"id": "whatif", "name": "What If", "color": "#6b5bff", "niche": "Творческие ситуации «что если…». Ролики про нации и регионы: «Every US citizen does…», «Every person from Siberia does…». Рубрика Numbers on Head."}, {"id": "gens", "name": "Generations", "color": "#00a3c4", "niche": "Сравнение поколений: Alpha vs Z, бумеры, миллениалы. Health: почему темнеет в глазах, когда встаёшь, и как это исправить. Рубрика That's Why."}], "flow": [{"step": "Идея и ресёрч", "who": "said"}, {"step": "Сценарий", "who": "said"}, {"step": "Монтаж и звук", "who": "almanbet"}, {"step": "Превью и SEO", "who": "emir"}, {"step": "Проверка и публикация", "who": "almaz"}], "tasks": [{"id": "s1", "title": "Выбрать стилистику канала History", "desc": "Решить, как выглядит и звучит канал: цвета, шрифты, тип картинок, голос, музыка, темп монтажа. Итог: одна страница с примерами, по ней Emir делает оформление, Almanbet превью и монтаж. Идеи для старта: старые карты и гравюры, тёплая сепия, пергамент, шрифт с засечками, спокойный голос рассказчика.", "who": "almaz", "ch": "history", "type": "Стратегия", "prio": 3, "due": "2026-11-28", "status": "doing", "order": 1, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s2", "title": "Выбрать стилистику канала What If", "desc": "Решить, как выглядит и звучит канал: цвета, шрифты, тип картинок, голос, музыка, темп монтажа. Итог: одна страница с примерами, по ней Emir делает оформление, Almanbet превью и монтаж. Идеи для старта: яркая мультяшная графика, флаги и карты, большие цифры на экране, быстрый темп, контрастные превью.", "who": "almaz", "ch": "whatif", "type": "Стратегия", "prio": 3, "due": "2026-11-28", "status": "doing", "order": 2, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s3", "title": "Выбрать стилистику канала Generations", "desc": "Решить, как выглядит и звучит канал: цвета, шрифты, тип картинок, голос, музыка, темп монтажа. Итог: одна страница с примерами, по ней Emir делает оформление, Almanbet превью и монтаж. Идеи для старта: чистая инфографика, экран делится пополам для сравнения поколений, отдельная спокойная палитра для Health, понятные схемы.", "who": "almaz", "ch": "gens", "type": "Стратегия", "prio": 3, "due": "2026-11-28", "status": "doing", "order": 3, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s4", "title": "Создать и активировать канал History", "desc": "Зарегистрировать канал на общий рабочий Google-аккаунт, придумать @handle. Активировать: подтвердить по телефону (чтобы открылись длинные видео и свои превью), заполнить описание, ключевые слова, ссылки, выбрать страну и язык. Доступы выдать команде.", "who": "almaz", "ch": "history", "type": "Настройка", "prio": 3, "due": "2026-11-29", "status": "todo", "order": 4, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s5", "title": "Создать и активировать канал What If", "desc": "Зарегистрировать канал на общий рабочий Google-аккаунт, придумать @handle. Активировать: подтвердить по телефону (чтобы открылись длинные видео и свои превью), заполнить описание, ключевые слова, ссылки, выбрать страну и язык. Доступы выдать команде.", "who": "almaz", "ch": "whatif", "type": "Настройка", "prio": 3, "due": "2026-11-29", "status": "todo", "order": 5, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s6", "title": "Создать и активировать канал Generations", "desc": "Зарегистрировать канал на общий рабочий Google-аккаунт, придумать @handle. Активировать: подтвердить по телефону (чтобы открылись длинные видео и свои превью), заполнить описание, ключевые слова, ссылки, выбрать страну и язык. Доступы выдать команде.", "who": "almaz", "ch": "gens", "type": "Настройка", "prio": 3, "due": "2026-11-29", "status": "todo", "order": 6, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s7", "title": "Аватарка для канала History", "desc": "Сделать по стилистике канала. 800×800, хорошо читается в маленьком кружке. 2–3 варианта на выбор.", "who": "emir", "ch": "history", "type": "Оформление", "prio": 2, "due": "2026-12-01", "status": "todo", "order": 7, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s8", "title": "Шапка для канала History", "desc": "Баннер 2560×1440, всё важное в безопасной зоне 1546×423 по центру. Название канала и о чём он в одну строку.", "who": "emir", "ch": "history", "type": "Оформление", "prio": 2, "due": "2026-12-02", "status": "todo", "order": 8, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s9", "title": "Аватарка для канала What If", "desc": "Сделать по стилистике канала. 800×800, хорошо читается в маленьком кружке. 2–3 варианта на выбор.", "who": "emir", "ch": "whatif", "type": "Оформление", "prio": 2, "due": "2026-12-01", "status": "todo", "order": 9, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s10", "title": "Шапка для канала What If", "desc": "Баннер 2560×1440, всё важное в безопасной зоне 1546×423 по центру. Название канала и о чём он в одну строку.", "who": "emir", "ch": "whatif", "type": "Оформление", "prio": 2, "due": "2026-12-02", "status": "todo", "order": 10, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s11", "title": "Аватарка для канала Generations", "desc": "Сделать по стилистике канала. 800×800, хорошо читается в маленьком кружке. 2–3 варианта на выбор.", "who": "emir", "ch": "gens", "type": "Оформление", "prio": 2, "due": "2026-12-01", "status": "todo", "order": 11, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s12", "title": "Шапка для канала Generations", "desc": "Баннер 2560×1440, всё важное в безопасной зоне 1546×423 по центру. Название канала и о чём он в одну строку.", "who": "emir", "ch": "gens", "type": "Оформление", "prio": 2, "due": "2026-12-02", "status": "todo", "order": 12, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s13", "title": "Шаблон превью для канала History", "desc": "Шаблон 1280×720 по стилистике канала: место под крупный текст в 2–4 слова, главный объект, единые цвета. Сделать 3 пробных превью на первые темы.", "who": "almanbet", "ch": "history", "type": "Превью", "prio": 2, "due": "2026-12-03", "status": "todo", "order": 13, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s14", "title": "Шаблон превью для канала What If", "desc": "Шаблон 1280×720 по стилистике канала: место под крупный текст в 2–4 слова, главный объект, единые цвета. Сделать 3 пробных превью на первые темы.", "who": "almanbet", "ch": "whatif", "type": "Превью", "prio": 2, "due": "2026-12-03", "status": "todo", "order": 14, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s15", "title": "Шаблон превью для канала Generations", "desc": "Шаблон 1280×720 по стилистике канала: место под крупный текст в 2–4 слова, главный объект, единые цвета. Сделать 3 пробных превью на первые темы.", "who": "almanbet", "ch": "gens", "type": "Превью", "prio": 2, "due": "2026-12-03", "status": "todo", "order": 15, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s16", "title": "Подобрать связку инструментов для видео", "desc": "Claude пишет сценарии, тексты для озвучки, промпты для картинок, названия и описания. Озвучку, картинки или видеоряд и сборку делают другие сервисы. Сравнить варианты по цене и качеству и предложить одну связку на всю команду.", "who": "said", "ch": "", "type": "ИИ", "prio": 3, "due": "2026-11-29", "status": "todo", "order": 16, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s17", "title": "Настроить Claude под канал History", "desc": "Создать в Claude отдельный проект для канала. В инструкции: ниша и рубрики канала, стилистика, формат сценария (хук в первые 15 секунд, длина, тон), что выдавать на выходе: сценарий, текст озвучки, список кадров с промптами для картинок, название, описание, теги. Прогнать 3 пробные темы и поправить инструкцию.", "who": "said", "ch": "history", "type": "ИИ", "prio": 3, "due": "2026-12-02", "status": "todo", "order": 17, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s18", "title": "Настроить Claude под канал What If", "desc": "Создать в Claude отдельный проект для канала. В инструкции: ниша и рубрики канала, стилистика, формат сценария (хук в первые 15 секунд, длина, тон), что выдавать на выходе: сценарий, текст озвучки, список кадров с промптами для картинок, название, описание, теги. Прогнать 3 пробные темы и поправить инструкцию.", "who": "said", "ch": "whatif", "type": "ИИ", "prio": 3, "due": "2026-12-02", "status": "todo", "order": 18, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s19", "title": "Настроить Claude под канал Generations", "desc": "Создать в Claude отдельный проект для канала. В инструкции: ниша и рубрики канала, стилистика, формат сценария (хук в первые 15 секунд, длина, тон), что выдавать на выходе: сценарий, текст озвучки, список кадров с промптами для картинок, название, описание, теги. Прогнать 3 пробные темы и поправить инструкцию.", "who": "said", "ch": "gens", "type": "ИИ", "prio": 3, "due": "2026-12-02", "status": "todo", "order": 19, "created": "2026-11-26", "by": "almaz", "comments": []}, {"id": "s20", "title": "Шаблон монтажа для видео по сценариям из Claude", "desc": "Шаблон проекта на каждый канал: интро, титры, звук, музыка, переходы. Чтобы из сценария, озвучки и картинок ролик собирался быстро.", "who": "almanbet", "ch": "", "type": "Монтаж", "prio": 2, "due": "2026-12-04", "status": "todo", "order": 20, "created": "2026-11-26", "by": "almaz", "comments": []}], "v": 2}</script>
@@ -492,7 +616,7 @@ function startFb(){try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.fires
  db.collection('tasks').where('status','not-in',['asset','file']).onSnapshot({includeMetadataChanges:true},q=>{S.tasks=q.docs.map(d=>Object.assign({comments:[]},d.data(),{id:d.id}));tasksReady=true;checkNewComments();sync(q.metadata.hasPendingWrites?'pend':'ok');redraw()},fail)}
 function startLocal(){const L=st('studio-board');if(L&&L.tasks&&(L.seedV||1)>=SEED.v)S=L;else{S=fresh();st('studio-board',S)}
  S.calls=S.calls||DEF_CALLS;$('#banner').innerHTML='<b>База не подключена.</b> Задачи сохраняются только в этом браузере.';$('#banner').hidden=false;sync('local');render();maybePoll()}
-function redraw(){const ae=document.activeElement;if((UI.view==='team'||UI.view==='assets')&&ae&&ae.closest&&ae.closest('#team,#assets')&&ae.matches('input,textarea,select')){dirtyTeam=true;renderBoardSide();return}render();
+function redraw(){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#assets,#scripts,.colh,.addcolf')&&ae.matches('input,textarea,select')){dirtyTeam=true;renderBoardSide();return}render();
  const f=$('#tf');if(f&&f.dataset.id&&!$('#modal').hidden){const t=T(f.dataset.id);if(t)refreshComments(t)}}
 function renderBoardSide(){const m=P(me);$('#meBtn').innerHTML=m?`${av(m)}<span>${esc(m.name)}</span>`:'Кто я?'}
 
@@ -571,15 +695,15 @@ function seenTxt(id){if(isOn(id))return'в сети';const t=presAt(id);if(!t)re
  return'был(а) '+(n===0?'сегодня':n===-1?'вчера':d.getDate()+' '+MON[d.getMonth()])+' в '+hm(d)}
 const avOn=(p,cls)=>`<span class="avw">${av(p,cls)}${p&&isOn(p.id)?'<i class="on" title="В сети"></i>':''}</span>`;
 function beat(on){if(mode!=='fb'||!db||!me||!P(me))return;db.collection('studio').doc('presence').set({[me]:{on:on!==false,at:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true}).catch(()=>{})}
-function renderOnline(){const el=$('#online');if(!el)return;const on=S.people.filter(p=>isOn(p.id));
- el.innerHTML=on.length?`<i class="dot" style="--c:#00c46a"></i>Онлайн: ${on.map(p=>esc(p.name)).join(', ')}`:'Сейчас никого нет';el.title=S.people.map(p=>p.name+': '+seenTxt(p.id)).join('\n')}
+function renderOnline(){startCursors();const el=$('#online');if(!el)return;const on=S.people.filter(p=>isOn(p.id));
+ el.innerHTML=on.length?`<span class="avs">${on.map(p=>av(p)).join('')}</span><span>${on.length===1&&on[0].id===me?'в сети только ты':'в сети: '+on.map(p=>esc(p.name)).join(', ')}</span>`:'<span>сейчас никого нет</span>';el.title=S.people.map(p=>p.name+': '+seenTxt(p.id)).join('\n')}
 setInterval(()=>{if(!document.hidden)beat(true)},45000);
 document.addEventListener('visibilitychange',()=>beat(!document.hidden));
 window.addEventListener('pagehide',()=>beat(false));
 
 /* ---- Assets: конкуренты, вдохновение, музыка ---- */
 let AS=[],AEDIT=null,APEND=null,AUDIO={};
-const ASUBS=[['scripts','Сценарии'],['comp','Конкуренты'],['inspo','Вдохновение'],['music','Музыка для монтажа']];
+const ASUBS=[['comp','Конкуренты'],['inspo','Вдохновение'],['music','Музыка для монтажа']];
 const CHUNK=800000,MAXMUSIC=15*1024*1024;
 const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(s);
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}};
@@ -593,10 +717,10 @@ async function delFile(a){if(!a.fileId)return;const b=db.batch();for(let i=0;i<(
 function aFiltered(kind){const q=(UI.aq||'').trim().toLowerCase(),ch=UI.ach||'*';return AS.filter(a=>a.kind===kind&&(ch==='*'||a.ch===ch)&&(!q||[a.title,a.niche,a.style,a.note,a.url].join(' ').toLowerCase().includes(q))).sort((x,y)=>(y.at||0)-(x.at||0))}
 function aMeta(a,lead){return `<div class="aacts">${lead||''}<button class="pill" data-act="aedit" data-id="${esc(a.id)}">Изменить</button><button class="pill danger" data-act="adel" data-id="${esc(a.id)}">Удалить</button></div><div class="ameta">${chTag(a.ch)}<span>${esc(P(a.by)?P(a.by).name:'')}${a.at?', '+fd(ymd(new Date(a.at))):''}</span></div>`}
 const aLink=a=>a.url&&/^https:\/\//i.test(a.url)?`<a class="alink" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(host(a.url)||'ссылка')}</a>`:(a.url?`<span class="sub">${esc(a.url)}</span>`:'');
-function renderAssets(){const sub=ASUBS.some(s=>s[0]===UI.asub)?UI.asub:'scripts',chs=[['*','Все каналы',null],...S.channels.map(c=>[c.id,c.name,c.color]),['','Общее','#9aa3b2']];
+function renderAssets(){if(UI.view==='scripts')return renderScripts();$('#scripts').innerHTML='';const sub=ASUBS.some(s=>s[0]===UI.asub)?UI.asub:'comp',chs=[['*','Все каналы',null],...S.channels.map(c=>[c.id,c.name,c.color]),['','Общее','#9aa3b2']];
  let body='';
  if(mode!=='fb')body='<p class="sub">Assets работают, когда сайт подключён к базе.</p>';
- else if(sub==='scripts')body=scriptsBody();
+
  else if(sub==='comp'){let L=aFiltered('competitor');if(UI.cprio)L=L.filter(a=>a.prio);if(UI.cfmt)L=L.filter(a=>a.format===UI.cfmt||a.format==='both');L.sort((x,y)=>(y.prio?1:0)-(x.prio?1:0));
   const fl=`<div class="chipsrow cfl"><button class="chip" data-act="cprio" aria-pressed="${!!UI.cprio}"><span class="mini">${STAR}</span>Приоритетные</button><button class="chip" data-act="cfmt" data-id="shorts" aria-pressed="${UI.cfmt==='shorts'}">SHORTS</button><button class="chip" data-act="cfmt" data-id="long" aria-pressed="${UI.cfmt==='long'}">LONG</button></div>`;
   body=fl+(L.length?`<div class="agrid cgrid2">${L.map(a=>{const link=a.chUrl&&/^https:\/\//.test(a.chUrl)?a.chUrl:(a.url&&/^https:\/\//i.test(a.url)?a.url:'');return `<article class="acard comp${a.prio?' prio':''}"><div class="chead">${cav(a)}<div class="ct"><b>${esc(a.title)}</b>${a.subs?`<span class="sub">${esc(a.subs)} подписчиков</span>`:''}</div><button class="star" data-act="aprio" data-id="${esc(a.id)}" aria-pressed="${!!a.prio}" aria-label="Приоритетный канал" title="${a.prio?'Убрать из приоритетных':'Сделать приоритетным'}">${STAR}</button></div>
@@ -607,7 +731,7 @@ function renderAssets(){const sub=ASUBS.some(s=>s[0]===UI.asub)?UI.asub:'scripts
  else{const L=aFiltered('music');body=`<p class="sub">Треки для монтажа: слушайте прямо здесь и скачивайте для CapCut или Premiere. Файл до 15 МБ, можно и просто ссылкой.</p>`+(L.length?`<div class="mlist">${L.map(a=>`<article class="mrow">${a.fileId?`<button class="play" data-act="aplay" data-id="${esc(a.id)}" aria-label="Слушать">${AUDIO[a.id]?'■':'▶'}</button>`:'<span class="play off">♪</span>'}
   <div class="mmain"><b>${esc(a.title)}</b><span class="sub">${[a.note,a.fileName&&fsize(a.size||0)].filter(Boolean).map(esc).join(' · ')}</span>${aLink(a)}<div id="au-${esc(a.id)}"></div>${aMeta(a)}</div>${a.fileId?`<button class="btn" data-act="adl" data-id="${esc(a.id)}">Скачать</button>`:''}</article>`).join('')}</div>`:'<div class="empty">Пока пусто. Загрузите первый трек.</div>')}
  $('#assets').innerHTML=`<div class="ahead"><h2>Assets</h2><button class="btn primary" data-act="anew">+ Добавить</button></div>
- <div class="asubs" role="tablist">${ASUBS.map(([k,n])=>`<button role="tab" data-act="asub" data-id="${k}" aria-selected="${k===sub}">${n}<span class="cnt">${AS.filter(a=>a.kind===({scripts:'script',comp:'competitor',inspo:'inspo',music:'music'})[k]).length}</span></button>`).join('')}</div>
+ <div class="asubs" role="tablist">${ASUBS.map(([k,n])=>`<button role="tab" data-act="asub" data-id="${k}" aria-selected="${k===sub}">${n}<span class="cnt">${AS.filter(a=>a.kind===({comp:'competitor',inspo:'inspo',music:'music'})[k]).length}</span></button>`).join('')}</div>
  <div class="filters"><input id="aq" type="search" placeholder="Поиск" aria-label="Поиск по assets" value="${esc(UI.aq||'')}"><div class="chipsrow">${chs.map(([id,n,c])=>`<button class="chip" data-act="ach" data-id="${esc(id)}" aria-pressed="${(UI.ach||'*')===id}">${c?`<i class="dot" style="--c:${col(c)}"></i>`:''}${esc(n)}</button>`).join('')}</div></div>${body}`}
 function assetForm(kind,a,pre){a=a||{};pre=pre||{};CAV=null;setTimeout(()=>{if(kind==='competitor'&&pre.url)lookupForm()},50);APEND=pre.file?pre:null;const chSel=`<label>Наш канал<select class="inp" id="af-ch">${opt([['','Общее'],...S.channels.map(c=>[c.id,c.name])],a.ch!==undefined?a.ch:pre.ch!==undefined?pre.ch:(UI.ach&&UI.ach!=='*'?UI.ach:''))}</select></label>`;
  const T={script:'Сценарий',competitor:'Конкурент',inspo:'Вдохновение',music:'Трек для монтажа'}[kind];let f='';
@@ -650,7 +774,7 @@ async function saveAssetForm(form){if(!db){toast('Нет связи с базо�
   await db.collection('tasks').doc(id).set(v,{merge:true});APEND=null;close();toast('Сохранено в Assets')}
  catch(e){console.error(e);btn.disabled=false;btn.textContent='Сохранить';toast('Не удалось сохранить, проверьте интернет')}}
 async function assetBlobURL(a){const s=await getFile(a);if(!s)throw new Error('empty');const r=await fetch(s);return URL.createObjectURL(await r.blob())}
-function startAssets(){db.collection('tasks').where('status','==','asset').onSnapshot(q=>{AS=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));backfill();if(UI.view==='assets')redraw()},e=>console.error(e))}
+function startAssets(){db.collection('tasks').where('status','==','asset').onSnapshot(q=>{AS=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));backfill();if(UI.view==='assets'||UI.view==='scripts')redraw();else renderDay()},e=>console.error(e))}
 document.addEventListener('paste',async e=>{const cd=e.clipboardData;if(!cd)return;const files=[...cd.files||[]];
  if($('#af')&&!$('#modal').hidden){if(files.length){e.preventDefault();takeFile(files[0])}return}
  if(UI.view!=='assets'||!$('#modal').hidden)return;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))return;
@@ -771,8 +895,8 @@ const stageOf=a=>{const s=STAGE_ALIAS[a.stage]||a.stage;return STAGES.some(x=>x[
 const ownNames=ws=>ws.map(id=>P(id)?P(id).name:'?').join(', ');
 const vcard=a=>{const ws=a.owners||[];return `<article class="vcard${a.blocked?' blocked':''}" draggable="true" data-vid="${esc(a.id)}" tabindex="0"><div class="meta">${chTag(a.ch)}${a.rubric?`<span>${esc(a.rubric)}</span>`:''}</div><h3>${esc(a.title)}</h3>${a.blocked?`<div class="blk">Заблокировано${a.blockedWhy?': '+esc(a.blockedWhy):''}</div>`:''}${a.next?`<div class="nxt"><b>Дальше:</b> ${esc(a.next)}</div>`:''}<div class="foot">${ws.length?`<span class="avs">${ws.slice(0,4).map(id=>av(P(id))).join('')}</span><span>${esc(ownNames(ws))}</span>`:'<span>Не назначено</span>'}</div></article>`};
 function videoBoard(){const L=aFiltered('script'),nb=L.filter(a=>a.blocked).length;
- const cols=STAGES.map(([k,n,c])=>{const xs=L.filter(a=>stageOf(a)===k);return `<section class="vcol" data-vcol="${k}"><div class="colh"><i class="st" style="--c:${c}"></i><h2>${n}</h2><span class="cnt">${xs.length}</span><button class="add" data-act="vnew" data-st="${k}" aria-label="Добавить ролик в этап ${esc(n)}">+</button></div>${xs.map(vcard).join('')||'<div class="empty">Перетащите сюда ролик</div>'}</section>`}).join('');
- return `<div class="vhead"><h3 class="libh first">Ролики: от идеи до публикации</h3>${nb?`<span class="tag bl">Заблокировано: ${nb}</span>`:''}</div><p class="sub">Одна карточка — один ролик со сценарием. Перетаскивайте карточку между этапами, на телефоне этап меняется внутри карточки.</p><div class="vboard">${cols}</div>`}
+ const cols=STAGES.map(([k,n,c])=>{const xs=L.filter(a=>stageOf(a)===k);return `<section class="vcol" data-vcol="${k}" style="--cc:${c}"><div class="colh"><h2 style="padding:6px 6px">${n}</h2><span class="cnt">${xs.length}</span><button class="add" data-act="vnew" data-st="${k}" aria-label="Добавить ролик в этап ${esc(n)}">+</button></div>${xs.map(vcard).join('')||'<div class="empty">Перетащите сюда ролик</div>'}</section>`}).join('');
+ return `${nb?`<div class="vhead"><span class="tag bl">Заблокировано: ${nb}</span></div>`:''}<div class="vboard">${cols}</div>`}
 function openScript(id){const x=AS.find(x=>x.id===id);if(!x)return;const sg=STAGES.find(s=>s[0]===stageOf(x));const ws=x.owners||[];
  modal(`<div class="wrap"><div class="mh"><h2>${esc(x.title)}</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
  <div class="srow">${chTag(x.ch)}${x.rubric?`<span class="sub">${esc(x.rubric)}</span>`:''}<span class="tag" style="background:color-mix(in srgb,${sg[2]} 18%,transparent)">${esc(sg[1])}</span></div>
@@ -798,11 +922,18 @@ async function downloadBackup(){toast('Собираю копию…');let dump;
 function match(t){const q=UI.q.trim().toLowerCase();return(!UI.hot||isHot(t))&&(!UI.blk||t.blocked)&&(!UI.who||has(t,UI.who))&&(UI.ch==='*'||t.ch===UI.ch)&&(!q||(t.title+' '+(t.desc||'')).toLowerCase().includes(q))}
 function card(t){const n=(t.comments||[]).length;
 const ht=heat(t);return `<article class="card${t.status==='done'?' done':''}${ht?' '+ht:''}${unread(t).length?' unread':''}${t.blocked&&t.status!=='done'?' isblk':''}" draggable="true" tabindex="0" data-id="${esc(t.id)}"><div class="meta">${chTag(t.ch)}<span>${esc(t.type)}</span>${prio(t.prio)}</div>${ht?`<div class="nudge">${esc(pick(ht==='fire'?NUDGE_LATE:NUDGE_TODAY,t.id))}</div>`:''}<h3>${esc(t.title)}</h3>${(()=>{const b=blocker(t);return b?`<div class="wait">После: ${esc(short(b.title))}</div>`:''})()}${t.blocked?`<div class="blk">Заблокировано${t.blockedWhy?': '+esc(t.blockedWhy):''}</div>`:''}${t.next&&t.status!=='done'?`<div class="nxt"><b>Дальше:</b> ${esc(t.next)}</div>`:''}${lastBubble(t)}<div class="foot">${whoAv(t)}<span>${esc(whoName(t))}</span>${n?`<span class="ccount${unread(t).length?' new':''}">${CBUB}${n}</span>`:''}${dueTxt(t)}</div></article>`}
-function renderBoard(){$('#board').innerHTML=COLS.map(([k,name,c])=>{const ts=S.tasks.filter(t=>stOf(t)===k&&match(t)).sort((a,b)=>a.order-b.order);
-return `<section class="col" data-col="${k}"><div class="colh"><i class="st" style="--c:${c}"></i><h2>${name}</h2><span class="cnt">${ts.length}</span><button class="add" data-act="new" data-st="${k}" aria-label="Добавить задачу в колонку ${name}">+</button></div>${ts.map(card).join('')||'<div class="empty">Перетащите сюда задачу</div>'}</section>`}).join('')+'<button class="addcol" data-act="cols">+ Колонка</button>'}
-function renderPeople(){const n=S.people.length;
-$('#people').innerHTML=`<button class="pchip" data-act="who" data-id="" aria-pressed="${!UI.who}"><span class="av lg" style="--c:#5d6b82">${n}</span><span><b>Вся команда</b><small>${n} ${plural(n,['человек','человека','человек'])}</small></span></button>`+S.people.map(p=>{const k=S.tasks.filter(t=>has(t,p.id)&&t.status!=='done').length;
-return `<button class="pchip" data-act="who" data-id="${esc(p.id)}" aria-pressed="${UI.who===p.id}" title="${esc(seenTxt(p.id))}">${avOn(p,'lg')}<span><b>${esc(p.name)}${p.id===me?' (я)':''}</b><small>${esc(p.role)}</small></span><span class="n" title="Открытых задач">${k}</span></button>`}).join('')}
+function renderBoard(){$('#board').innerHTML=COLS.map(([k,name,c],i)=>{const ts=S.tasks.filter(t=>stOf(t)===k&&match(t)).sort((a,b)=>a.order-b.order);
+return `<section class="col" data-col="${esc(k)}" style="--cc:${col(c)}"><div class="colh">${COLEDIT===k?`<input class="inp cren" data-coledit="${esc(k)}" value="${esc(name)}" aria-label="Название колонки" maxlength="40">`:`<h2><button class="ctitle" data-act="colren" data-col="${esc(k)}" title="Переименовать">${esc(name)}</button></h2>`}<span class="cnt">${ts.length}</span><button class="add" data-act="new" data-st="${esc(k)}" aria-label="Добавить задачу в колонку ${esc(name)}">+</button><button class="cmenu" data-act="colmenu" data-col="${esc(k)}" aria-label="Действия с колонкой ${esc(name)}" aria-expanded="${COLMENU===k}">⋯</button>${COLMENU===k?colMenu(k,i):''}</div>${ts.map(card).join('')||'<div class="empty">Перетащите сюда задачу</div>'}</section>`}).join('')+(ADDCOL?`<form class="addcolf" data-form="addcol"><input class="inp" id="newcol" placeholder="Название колонки" maxlength="40" aria-label="Название новой колонки"><div class="acts"><button class="btn primary" type="submit">Добавить</button><button class="btn" type="button" data-act="addcolx">Отмена</button></div></form>`:'<button class="addcol" data-act="addcol">+ Колонка</button>');
+ const ce=$('[data-coledit]');if(ce&&document.activeElement!==ce){ce.focus();ce.select()}const nc=$('#newcol');if(nc&&document.activeElement!==nc)nc.focus()}
+let COLEDIT='',COLMENU='',ADDCOL=false;
+function colMenu(k,i){const n=COLS.length,cnt=S.tasks.filter(t=>stOf(t)===k).length;return `<div class="cpop" role="menu"><button role="menuitem" data-act="colren" data-col="${esc(k)}">Переименовать</button><button role="menuitem" data-act="colcolor" data-col="${esc(k)}"><i class="st" style="--c:${col(COLS[i][2])}"></i>Сменить цвет</button><button role="menuitem" data-act="colmove" data-col="${esc(k)}" data-d="-1"${i===0?' disabled':''}>Сдвинуть левее</button><button role="menuitem" data-act="colmove" data-col="${esc(k)}" data-d="1"${i===n-1?' disabled':''}>Сдвинуть правее</button>${k==='done'?'<span class="cnote">«Готово» удалить нельзя: по ней видно, что задача выполнена</span>':`<button role="menuitem" class="danger" data-act="coldel2" data-col="${esc(k)}">Удалить колонку${cnt?` (${cnt} ${plural(cnt,['задача переедет','задачи переедут','задач переедут'])})`:''}</button>`}</div>`}
+function saveCols(L,msg){L=L.map(c=>({id:c.id,name:(c.name||'').trim()||'Без названия',color:col(c.color)}));if(!L.some(c=>c.id==='done'))L.push({id:'done',name:'Готово',color:'#00a862'});const ids=L.map(c=>c.id),fb=(L.find(c=>c.id!=='done')||L[0]).id;
+ setCols(L);change(x=>{x.cols=JSON.parse(JSON.stringify(L));x.tasks.forEach(t=>{if(!ids.includes(t.status))t.status=fb})},msg)}
+const colList=()=>COLS.map(c=>({id:c[0],name:c[1],color:c[2]}));
+function commitColName(k,v){COLEDIT='';const L=colList(),c=L.find(x=>x.id===k);if(!c||!v.trim()||v.trim()===c.name){renderBoard();return}c.name=v.trim();saveCols(L,'Колонка переименована')}
+function renderPeople(){
+$('#people').innerHTML=`<button class="pf" data-act="who" data-id="" aria-pressed="${!UI.who}">Все</button>`+S.people.map(p=>{const k=S.tasks.filter(t=>has(t,p.id)&&t.status!=='done').length;
+return `<button class="pf" data-act="who" data-id="${esc(p.id)}" aria-pressed="${UI.who===p.id}" title="${esc(p.name+': '+seenTxt(p.id)+', открытых задач: '+k)}">${avOn(p)}<span>${esc(p.name)}</span><span class="n">${k}</span></button>`}).join('')}
 function renderChips(){const chs=[['*','Все каналы',null],...S.channels.map(c=>[c.id,c.name,c.color]),['','Общее','#9aa3b2']];
 const hot=S.tasks.filter(isHot).length;
 const nbl=S.tasks.filter(t=>t.blocked&&t.status!=='done').length;
@@ -819,10 +950,72 @@ return `<section class="pcard"><div class="ph">${avOn(p,'xl')}<div><b>${esc(p.na
 const chs=`<section><h2>Каналы и ниши</h2><div class="cgrid">${S.channels.map(c=>{const ts=S.tasks.filter(t=>t.ch===c.id),dn=ts.filter(t=>t.status==='done').length;return `<div class="ccard" style="--c:${col(c.color)}"><div class="sh"><i class="dot"></i><b>${esc(c.name)}</b><span class="sub" style="margin-left:auto">${dn} из ${ts.length} готово</span></div><div class="bar"><i style="--c:${col(c.color)};width:${ts.length?dn/ts.length*100:0}%"></i></div><p>${esc(c.niche||'Ниша не описана')}</p></div>`}).join('')}</div><p class="sub" style="margin-top:8px">Названия и ниши меняются кнопкой «Каналы» вверху.</p></section>`;
 $('#team').innerHTML=chs+flow+`<section><h2>Люди и задачи</h2><p class="sub" style="margin-bottom:12px">У каждого может быть несколько ролей: задачу можно дать любому, а роли ниже показывают, кто за что отвечает в первую очередь.</p><div class="pgrid">${cards}</div></section>`}
 function render(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===UI.view));
-const v=['board','team','calls','assets','guide'].includes(UI.view)?UI.view:'board',b=v==='board';$('#board').hidden=!b;$('#tools').hidden=!b;$('#note').hidden=!b;$('#team').hidden=v!=='team';$('#calls').hidden=v!=='calls';$('#guide').hidden=v!=='guide';$('#assets').hidden=v!=='assets';
-if(b){renderPeople();renderChips();renderBoard()}else if(v==='team')renderTeam();else if(v==='calls')renderCalls();else if(v==='assets')renderAssets();dirtyTeam=false;renderBoardSide();renderAlert();renderOnline();
+if(!['board','scripts','calls','assets'].includes(UI.view))UI.view='board';const v=UI.view,b=v==='board';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.view===v));$('#board').hidden=!b;$('#tools').hidden=!b;$('#note').hidden=!b;$('#team').hidden=true;$('#calls').hidden=v!=='calls';$('#assets').hidden=v!=='assets';$('#scripts').hidden=v!=='scripts';
+renderDay();if(b){renderPeople();renderChips();renderBoard()}else if(v==='calls')renderCalls();else if(v==='assets'||v==='scripts')renderAssets();dirtyTeam=false;renderBoardSide();renderAlert();renderOnline();curSoon();
 if(document.activeElement!==$('#q'))$('#q').value=UI.q}
 const saveUI=()=>st('studio-ui',UI);
+
+/* ---- вкладка «Сценарии» ---- */
+function renderScripts(){$('#assets').innerHTML='';const chs=[['*','Все каналы',null],...S.channels.map(c=>[c.id,c.name,c.color]),['','Общее','#9aa3b2']],n=AS.filter(a=>a.kind==='script').length;
+ $('#scripts').innerHTML=mode!=='fb'?'<p class="sub">Сценарии работают, когда сайт подключён к базе.</p>':`<div class="ahead"><h2>Сценарии</h2><span class="sub">${n} ${plural(n,['ролик','ролика','роликов'])} от идеи до публикации</span><button class="btn primary" data-act="vnew" data-st="draft">+ Сценарий</button></div>
+ <div class="filters"><input id="aq" type="search" placeholder="Поиск по сценариям" aria-label="Поиск по сценариям" value="${esc(UI.aq||'')}"><div class="chipsrow">${chs.map(([id,nm,c])=>`<button class="chip" data-act="ach" data-id="${esc(id)}" aria-pressed="${(UI.ach||'*')===id}">${c?`<i class="dot" style="--c:${col(c)}"></i>`:''}${esc(nm)}</button>`).join('')}</div></div>${scriptsBody()}`}
+
+/* ---- лента дня: дедлайны, созвон и публикации по часам ---- */
+const WDF=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+function renderDay(){const el=$('#day');if(!el)return;const now=new Date(),nowM=now.getHours()*60+now.getMinutes(),pc=m=>(Math.max(0,Math.min(1440,m))/1440*100).toFixed(3)+'%';
+ const ev=[];
+ S.tasks.filter(t=>t.due===TODAY&&t.status!=='done').forEach(t=>{const[h,m]=(t.dueTime||'23:59').split(':').map(Number);ev.push({m:h*60+m,k:'task',mine:!!me&&has(t,me),id:t.id,lbl:t.title,tm:t.dueTime||'до конца дня'})});
+ const nx=nextCall();if(nx&&ymd(nx)===TODAY)ev.push({m:nx.getHours()*60+nx.getMinutes(),k:'call',lbl:'Созвон',tm:hm(nx)});
+ AS.filter(a=>a.kind==='ytupload'&&!a.deleted&&a.publishAt).forEach(a=>{const d=new Date(a.publishAt);if(ymd(d)===TODAY)ev.push({m:d.getHours()*60+d.getMinutes(),k:'pub',lbl:a.title,tm:hm(d),sub:a.chTitle})});
+ ev.sort((a,b)=>a.m-b.m||(a.k==='call'?-1:1));
+ const rw=Math.max(200,(el.clientWidth||1200)-(innerWidth>700?240:40)),px=m=>m/1440*rw,lw=e=>Math.min(170,(e.k==='call'?7:Math.min(24,e.lbl.length))*6.8+16),rows=[[],[],[]];
+ ev.forEach(e=>{const w=lw(e),x0=px(e.m)-(e.m>1150?w:0),x1=x0+w;e.row=-1;for(let r=0;r<3;r++){if(!rows[r].some(([a,b])=>x0<b+6&&x1>a-6)){e.row=r;rows[r].push([x0,x1]);break}}});
+ const nT=ev.filter(e=>e.k==='task').length,nP=ev.filter(e=>e.k==='pub').length,overdue=S.tasks.filter(t=>late(t)&&t.due<TODAY&&(!me||has(t,me))).length;
+ const sum=[nT?`${nT} ${plural(nT,['дедлайн','дедлайна','дедлайнов'])}`:'дедлайнов нет',nx&&ymd(nx)===TODAY?'созвон в '+hm(nx):'',nP?`${nP} ${plural(nP,['публикация','публикации','публикаций'])}`:''].filter(Boolean).join(', ');
+ const ticks=[0,3,6,9,12,15,18,21].map(h=>`<span class="tk" style="left:${pc(h*60)}">${pad(h)}</span>`).join('');
+ const pins=ev.map(e=>{const lbl=e.k==='call'?'Созвон':short(e.lbl).slice(0,24);const side=e.m>1150?' r':'';const tip=`${e.tm}: ${e.k==='call'?'созвон':e.lbl}${e.sub?' ('+e.sub+')':''}`;
+  const tag=e.k==='task'?'button':'span',act=e.k==='task'?` data-act="open" data-id="${esc(e.id)}"`:'';
+  return `<${tag} class="pin ${e.k}${e.mine?' mine':''}${e.m<nowM?' gone':''}${side} row${e.row}" style="left:${pc(e.m)}"${act} title="${esc(tip)}" aria-label="${esc(tip)}">${e.row>=0?`<span class="pl">${esc(lbl)}</span>`:''}</${tag}>`}).join('');
+ el.innerHTML=`<div class="dl"><b>Сегодня</b><span>${esc(WDF[now.getDay()])}, ${now.getDate()} ${MON[now.getMonth()]}</span><small>${esc(sum)}</small>${overdue?`<button class="od" data-act="hot">Просрочено у тебя: ${overdue}</button>`:''}</div>
+ <div class="ruler"><i class="past" style="width:${pc(nowM)}"></i>${ticks}${pins}<i class="now" style="left:${pc(nowM)}"><span>${hm(now)}</span></i></div>`}
+
+/* ---- колонки: ввод названия ---- */
+document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.coledit){if(e.key==='Enter'){e.preventDefault();commitColName(t.dataset.coledit,t.value)}else if(e.key==='Escape'){COLEDIT='';renderBoard()}}
+ else if(e.key==='Escape'&&COLMENU){COLMENU='';renderBoard()}else if(e.key==='Escape'&&ADDCOL&&t.id==='newcol'){ADDCOL=false;renderBoard()}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.coledit&&COLEDIT===t.dataset.coledit)setTimeout(()=>{if(COLEDIT===t.dataset.coledit)commitColName(t.dataset.coledit,t.value)},120)});
+document.addEventListener('submit',e=>{if(e.target.dataset.form!=='addcol')return;e.preventDefault();const v=($('#newcol').value||'').trim();if(!v){$('#newcol').focus();return}ADDCOL=false;const L=colList(),di=L.findIndex(c=>c.id==='done');L.splice(di<0?L.length:di,0,{id:'c'+Date.now().toString(36),name:v,color:CPAL[L.length%CPAL.length]});saveCols(L,'Колонка «'+v+'» добавлена')});
+document.addEventListener('click',e=>{if(COLMENU&&!e.target.closest('.cpop,.cmenu')){COLMENU='';renderBoard()}},true);
+
+/* ---- живые курсоры (как в Figma) ---- */
+const CURSOR_DB=FIREBASE_CONFIG.databaseURL||'';
+let RT=null,CUR={},CEL={},curT=0,curLast='',curStarted=false;
+function startCursors(){if(curStarted||!CURSOR_DB||mode!=='fb'||!me||!P(me))return;curStarted=true;
+ const go=()=>{try{RT=firebase.app().database(CURSOR_DB);const root=RT.ref('cursors'),upd=sn=>{if(sn.key===me)return;CUR[sn.key]=Object.assign({},sn.val(),{rx:Date.now()});drawCursors()};
+  root.on('child_added',upd);root.on('child_changed',upd);root.on('child_removed',sn=>{delete CUR[sn.key];drawCursors()});RT.ref('cursors/'+me).onDisconnect().remove()}catch(err){console.warn('Курсоры выключены',err);RT=null}};
+ if(firebase.database)go();else{const sc=document.createElement('script');sc.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js';sc.onload=go;document.head.append(sc)}}
+const othersHere=()=>S.people.some(p=>p.id!==me&&isOn(p.id));
+const curView=()=>$('#modal').hidden?UI.view:'modal';
+const ANCH=[['.card[data-id]','c',e=>e.dataset.id],['.vcard[data-vid]','v',e=>e.dataset.vid],['.col[data-col]','k',e=>e.dataset.col],['.vcol[data-vcol]','q',e=>e.dataset.vcol],['[data-anchor]','a',e=>e.dataset.anchor]];
+function anchorAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
+ for(const[sel,t,f]of ANCH){const a=el.closest(sel);if(a){const r=a.getBoundingClientRect();if(!r.width||!r.height)continue;return{a:t+':'+f(a),x:+((x-r.left)/r.width).toFixed(3),y:+((y-r.top)/r.height).toFixed(3)}}}
+ return{a:'p',x:+(x/innerWidth).toFixed(3),y:Math.round(y+scrollY)}}
+function sendCur(d){if(!RT)return;const k=JSON.stringify(d);if(k===curLast)return;curLast=k;RT.ref('cursors/'+me).set(d?Object.assign({},d,{t:firebase.database.ServerValue.TIMESTAMP}):null).catch(()=>{})}
+document.addEventListener('pointermove',e=>{if(!RT||e.pointerType==='touch'||!othersHere())return;const now=Date.now();if(now-curT<70)return;curT=now;
+ const v=curView();if(v==='modal'){sendCur({v,a:'p',x:0,y:0});return}const an=anchorAt(e.clientX,e.clientY);if(an)sendCur(Object.assign({v},an))},{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>{if(RT)sendCur(null)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&RT)sendCur(null)});
+function curPos(c){const i=String(c.a||'').indexOf(':'),t=i<0?c.a:c.a.slice(0,i),key=i<0?'':c.a.slice(i+1);
+ if(t==='p')return[c.x*innerWidth,c.y-scrollY];
+ const sel={c:'.card[data-id]',v:'.vcard[data-vid]',k:'.col[data-col]',q:'.vcol[data-vcol]',a:'[data-anchor]'}[t];if(!sel)return null;
+ const a=document.querySelector(sel.replace(']','="'+CSS.escape(key)+'"]'));if(!a||a.closest('[hidden]'))return null;const r=a.getBoundingClientRect();if(!r.width)return null;return[r.left+c.x*r.width,r.top+c.y*r.height]}
+function drawCursors(){const layer=$('#curs');if(!layer)return;const now=Date.now(),v=curView();
+ Object.keys(CEL).forEach(id=>{if(!CUR[id]){CEL[id].remove();delete CEL[id]}});
+ for(const[id,c]of Object.entries(CUR)){const p=P(id);if(!p)continue;let el=CEL[id];
+  if(!el){el=document.createElement('div');el.className='cur off';el.style.setProperty('--c',col(p.color));el.innerHTML=`<svg viewBox="0 0 18 20" width="18" height="20"><path d="M1.5 1.5l14 7.6-6.3 1.6-3.3 6z"/></svg><span>${esc(p.name)}</span>`;layer.append(el);CEL[id]=el}
+  const pos=c&&c.v===v&&v!=='modal'&&now-(c.rx||0)<60000?curPos(c):null;
+  el.classList.toggle('off',!pos);el.classList.toggle('idle',!!pos&&now-(c.rx||0)>8000);if(pos)el.style.transform=`translate3d(${Math.round(pos[0])}px,${Math.round(pos[1])}px,0)`}}
+let curRaf=0;const curSoon=()=>{if(!curRaf)curRaf=requestAnimationFrame(()=>{curRaf=0;drawCursors()})};
+addEventListener('scroll',curSoon,{passive:true,capture:true});addEventListener('resize',curSoon);setInterval(()=>{if(Object.keys(CUR).length)drawCursors()},4000);
 
 /* ---- окна ---- */
 function modal(html){$('#sheet').innerHTML=html;$('#modal').hidden=false;const f=$('#sheet [autofocus]');if(f)f.focus()}
@@ -855,7 +1048,7 @@ ${id?`<p class="sub">Создал(а) ${esc(P(t.by)?P(t.by).name:'—')}, ${fd(t
 const g=i=>{const el=document.getElementById(i);return el?el.value:undefined};
 function readForm(t){t.title=g('f-title').trim();t.desc=g('f-desc').trim();t.ch=g('f-ch');t.type=g('f-type');t.status=g('f-st');t.prio=Number(g('f-pr'));t.due=g('f-due')}
 const maxOrder=(s,ex)=>Math.max(0,...S.tasks.filter(x=>x.status===s&&x!==ex).map(x=>x.order||0));
-function pickMe(){modal(`<div class="wrap"><div class="mh"><h2>Кто ты?</h2>${me?'<button class="x" data-act="close" aria-label="Закрыть">×</button>':''}</div><p class="sub">Чтобы подписывать комментарии и отмечать твои задачи. Запоминается в этом браузере.</p><div class="who">${S.people.map(p=>`<button data-act="setme" data-id="${esc(p.id)}">${av(p,'lg')}<span><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span></button>`).join('')}</div></div>`)}
+function pickMe(){modal(`<div class="wrap"><div class="mh"><h2>Кто ты?</h2>${me?'<button class="x" data-act="close" aria-label="Закрыть">×</button>':''}</div><p class="sub">Чтобы подписывать комментарии и отмечать твои задачи. Запоминается в этом браузере.</p><div class="who">${S.people.map(p=>`<button data-act="setme" data-id="${esc(p.id)}">${av(p,'lg')}<span><b>${esc(p.name)}</b><small>${esc(seenTxt(p.id))}</small></span></button>`).join('')}</div></div>`)}
 function drawCh(){$('#chl').innerHTML=CH.map((c,i)=>`<div class="chrow"><button type="button" class="sw" style="--c:${col(c.color)}" data-act="sw" data-i="${i}" aria-label="Сменить цвет канала"></button><input class="inp" data-chn="${i}" value="${esc(c.name)}" aria-label="Название канала"><button type="button" class="btn" data-act="chdel" data-i="${i}">Убрать</button><textarea class="inp chniche" data-chniche="${i}" placeholder="Ниша и рубрики канала" aria-label="Ниша канала">${esc(c.niche||'')}</textarea></div>`).join('')||'<p class="sub">Каналов пока нет</p>'}
 function openChannels(){CH=S.channels.map(c=>Object.assign({},c));modal(`<div class="wrap"><div class="mh"><h2>Каналы</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div><p class="sub">Впишите названия, когда придумаете. Цвет меняется нажатием на квадрат. Задачи убранного канала станут общими.</p><div id="chl" class="cm"></div><div><button class="btn" data-act="chadd">+ Добавить канал</button></div><div class="acts"><button class="btn primary" data-act="chsave">Сохранить</button><button class="btn" data-act="close">Отмена</button></div></div>`);drawCh()}
 
@@ -877,7 +1070,14 @@ else if(a==='open')openTask(id);
 else if(a==='aprio'){const x=AS.find(x=>x.id===id);if(x&&db){x.prio=!x.prio;renderAssets();db.collection('tasks').doc(id).update({prio:x.prio}).then(()=>toast(x.prio?'Канал отмечен приоритетным':'Канал больше не приоритетный')).catch(()=>toast('Не удалось сохранить'))}}
 else if(a==='cprio'){UI.cprio=!UI.cprio;saveUI();renderAssets()}
 else if(a==='cfmt'){UI.cfmt=UI.cfmt===id?'':id;saveUI();renderAssets()}
-else if(a==='cols')openCols();
+else if(a==='cols'||a==='addcol'){ADDCOL=true;COLMENU='';renderBoard()}
+else if(a==='addcolx'){ADDCOL=false;renderBoard()}
+else if(a==='colmenu'){COLMENU=COLMENU===b.dataset.col?'':b.dataset.col;renderBoard();const f=$('.cpop button:not([disabled])');if(f&&COLMENU)f.focus()}
+else if(a==='colren'){COLMENU='';COLEDIT=b.dataset.col;renderBoard()}
+else if(a==='colcolor'){const L=colList(),c=L.find(x=>x.id===b.dataset.col);if(c){c.color=CPAL[(CPAL.indexOf(c.color)+1)%CPAL.length];saveCols(L,'')}}
+else if(a==='colmove'){const L=colList(),i=L.findIndex(x=>x.id===b.dataset.col),j=i+(+b.dataset.d);if(i>=0&&j>=0&&j<L.length){[L[i],L[j]]=[L[j],L[i]];saveCols(L,'')}}
+else if(a==='coldel2'){const k=b.dataset.col,L=colList(),c=L.find(x=>x.id===k),cnt=S.tasks.filter(t=>stOf(t)===k).length,fb=(L.find(x=>x.id!==k&&x.id!=='done')||{name:'Готово'}).name;if(!c||k==='done')return;
+ if(!confirm(cnt?`Удалить колонку «${c.name}»? ${cnt} ${plural(cnt,['задача переедет','задачи переедут','задач переедут'])} в «${fb}».`:`Удалить пустую колонку «${c.name}»?`))return;COLMENU='';saveCols(L.filter(x=>x.id!==k),'Колонка удалена')}
 else if(a==='coladd'){CL.push({id:'c'+Date.now().toString(36),name:'Новая колонка',color:CPAL[CL.length%CPAL.length]});drawCols();const ins=document.querySelectorAll('[data-coln]');const last=ins[ins.length-1];if(last){last.focus();last.select()}}
 else if(a==='coldel'){const i=+b.dataset.i;if(CL[i]&&CL[i].id!=='done'){CL.splice(i,1);drawCols()}}
 else if(a==='colup'||a==='coldown'){const i=+b.dataset.i,j=a==='colup'?i-1:i+1;if(j>=0&&j<CL.length){[CL[i],CL[j]]=[CL[j],CL[i]];drawCols()}}
@@ -890,14 +1090,14 @@ else if(a==='gopen'){window.open('https://claude.ai/new?q='+encodeURIComponent(b
 else if(a==='gapp'){location.href='claude://claude.ai/new?q='+encodeURIComponent(buildPrompt(GEN()))}
 else if(a==='gsave'){const g=GEN();assetForm('script',null,{ch:g.ch,rubric:g.rubric,topic:g.topic,title:g.topic})}
 else if(a==='sview')openScript(id);
-else if(a==='vnew')assetForm('script',null,{stage:b.dataset.st});
+else if(a==='vnew')assetForm('script',null,{stage:b.dataset.st||'draft'});
 else if(a==='backup')downloadBackup();
 else if(a==='blk'){UI.blk=!UI.blk;saveUI();render()}
 else if(a==='scopy'){const x=AS.find(x=>x.id===id);if(x&&navigator.clipboard)navigator.clipboard.writeText(x.text||'').then(()=>toast('Текст скопирован')).catch(()=>toast('Не удалось скопировать'))}
 else if(a==='stask'){const x=AS.find(x=>x.id===id);if(!x)return;const nid=uid();change(s=>{s.tasks.push({id:nid,title:'Видео: '+x.title,desc:'Сценарий лежит в Assets → Сценарии: «'+x.title+'».'+(x.rubric?' Рубрика: '+x.rubric+'.':''),who:[],ch:x.ch||'',type:'Монтаж',prio:2,due:'',dueTime:'',after:'',status:defSt(),comments:[],created:TODAY,by:me||'',order:maxOrderIn(s,'todo',nid)+1})},'Задача создана на доске в колонке «К работе»')}
 else if(a==='asub'){UI.asub=id;saveUI();render()}
 else if(a==='ach'){UI.ach=(UI.ach||'*')===id&&id!=='*'?'*':id;saveUI();render()}
-else if(a==='anew'){const s=UI.asub||'scripts';assetForm(s==='scripts'?'script':s==='comp'?'competitor':s==='music'?'music':'inspo')}
+else if(a==='anew'){const s=ASUBS.some(x=>x[0]===UI.asub)?UI.asub:'comp';assetForm(s==='comp'?'competitor':s==='music'?'music':'inspo')}
 else if(a==='aedit'){const x=AS.find(x=>x.id===id);if(x)assetForm(x.kind,x)}
 else if(a==='adel'){const x=AS.find(x=>x.id===id);if(!x)return;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Точно удалить?';return}
  delFile(x).then(()=>db.collection('tasks').doc(x.id).delete()).then(()=>toast('Удалено')).catch(()=>toast('Не удалось удалить'))}
