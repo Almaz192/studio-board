@@ -794,7 +794,13 @@ async function saveAssetForm(form){if(!db){toast('Нет связи с базо�
   await db.collection('tasks').doc(id).set(v,{merge:true});APEND=null;close();toast('Сохранено в Assets')}
  catch(e){console.error(e);btn.disabled=false;btn.textContent='Сохранить';toast('Не удалось сохранить, проверьте интернет')}}
 async function assetBlobURL(a){const s=await getFile(a);if(!s)throw new Error('empty');const r=await fetch(s);return URL.createObjectURL(await r.blob())}
-function startAssets(){db.collection('tasks').where('status','==','asset').onSnapshot(q=>{AS=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));backfill();if(UI.view==='assets'||UI.view==='scripts')redraw()},e=>console.error(e))}
+/* разовый импорт подготовленных карточек (конкуренты из разборов): добавляет только то, чего ещё нет */
+const IMPORTS=['data/competitors-2026-12-01.json'];let IMPORTING=false;
+async function runImports(){if(IMPORTING||mode!=='fb'||!db)return;IMPORTING=true;try{const ms=await db.collection('studio').doc('meta').get(),m=(ms.exists&&ms.data())||{},done=m.imported||{};
+ for(const f of IMPORTS){const k=f.replace(/[^a-z0-9]+/gi,'_');if(done[k])continue;const list=await fetch(f+'?v='+Date.now()).then(r=>r.ok?r.json():[]);
+  for(const c of list){const{id,...o}=c;if(!/^cmp_[a-z0-9_]+$/.test(id||''))continue;const ref=db.collection('tasks').doc(id);if(!(await ref.get()).exists)await ref.set(Object.assign(o,{kind:'competitor',status:'asset',by:'almaz',at:Date.now()}))}
+  await db.collection('studio').doc('meta').set({imported:{[k]:true}},{merge:true})}}catch(e){console.warn('Импорт не прошёл',e)}}
+function startAssets(){db.collection('tasks').where('status','==','asset').onSnapshot(q=>{AS=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));backfill();runImports();if(UI.view==='assets'||UI.view==='scripts')redraw()},e=>console.error(e))}
 document.addEventListener('paste',async e=>{const cd=e.clipboardData;if(!cd)return;const files=[...cd.files||[]];
  if($('#af')&&!$('#modal').hidden){if(files.length){e.preventDefault();takeFile(files[0])}return}
  if(UI.view!=='assets'||!$('#modal').hidden)return;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))return;
