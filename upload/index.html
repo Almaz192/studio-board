@@ -201,9 +201,9 @@ dialog#rs::backdrop{background:rgb(0 0 0/.45)}
 </section>
 
 <section class="panel">
-<div class="ph"><h2>Каналы</h2><button class="btn" id="addch" data-act="connect">+ Подключить канал</button></div>
+<div class="ph"><h2>Каналы</h2><button class="btn" id="statsbtn" data-act="stats" style="margin-left:auto">Обновить статистику роликов</button><button class="btn" id="addch" data-act="connect">+ Подключить канал</button></div>
 <div id="chans" class="chans"></div>
-<p class="note">Google выдаёт вход на час. Потом он продлевается сам при нажатии «Загрузить» или «Сохранить»: окно Google мигнёт и закроется. Пароли и ключи сайт не хранит.</p>
+<p class="note">Google выдаёт вход на час. Потом он продлевается сам при нажатии «Загрузить» или «Сохранить»: окно Google мигнёт и закроется. Пароли и ключи сайт не хранит. Статистика роликов для вкладки «Наши ролики» на доске обновляется сама раз в 30 минут, пока здесь кто-то вошёл в каналы.</p>
 </section>
 
 <section class="panel" id="sched">
@@ -346,7 +346,7 @@ const canRenew=id=>!!HINT[id];
 
 /* ---- база (каналы, настройки, журнал) ---- */
 function startDb(){try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){console.error(e);return}
- db.collection('tasks').where('status','==','asset').onSnapshot(q=>{const all=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));CH=all.filter(a=>a.kind==='ytchannel').sort((a,b)=>(a.at||0)-(b.at||0));LOG=all.filter(a=>a.kind==='ytupload').sort((a,b)=>(b.at||0)-(a.at||0));renderChans();renderLog();renderPlan();renderSched();drawPick('f');if($('#rs').open&&RS){const n=LOG.find(x=>x.id===RS.id);if(n)RS=n}clearTimeout(syncPlan.t);syncPlan.t=setTimeout(syncPlan,1500);if(SEL&&!chOf(SEL)&&CH.length)SEL='';if(!SEL&&CH.length===1)selectCh(CH[0].ytId);else if(SEL&&chOf(SEL)&&APPLIED!==SEL)selectCh(SEL);else{if(SEL&&chOf(SEL))$('#forch').textContent='Канал: '+chOf(SEL).title;updatePreview();validate()}},e=>console.error(e))}
+ db.collection('tasks').where('status','==','asset').onSnapshot(q=>{const all=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));CH=all.filter(a=>a.kind==='ytchannel').sort((a,b)=>(a.at||0)-(b.at||0));LOG=all.filter(a=>a.kind==='ytupload').sort((a,b)=>(b.at||0)-(a.at||0));all.filter(a=>a.kind==='ytstats').forEach(x=>STATS_AT[x.ch]=Math.max(STATS_AT[x.ch]||0,x.updatedAt||0));clearTimeout(syncAllStats.t);syncAllStats.t=setTimeout(()=>syncAllStats(false),3000);renderChans();renderLog();renderPlan();renderSched();drawPick('f');if($('#rs').open&&RS){const n=LOG.find(x=>x.id===RS.id);if(n)RS=n}clearTimeout(syncPlan.t);syncPlan.t=setTimeout(syncPlan,1500);if(SEL&&!chOf(SEL)&&CH.length)SEL='';if(!SEL&&CH.length===1)selectCh(CH[0].ytId);else if(SEL&&chOf(SEL)&&APPLIED!==SEL)selectCh(SEL);else{if(SEL&&chOf(SEL))$('#forch').textContent='Канал: '+chOf(SEL).title;updatePreview();validate()}},e=>console.error(e))}
 
 /* ---- Google вход ---- */
 async function api(method,url,body,token,extra){const h=Object.assign({Authorization:'Bearer '+token},extra||{});if(body&&!(body instanceof Blob))h['Content-Type']='application/json';
@@ -631,6 +631,24 @@ function schAct(a,b){
  else if(a==='schsave'){readSedit();const id=b.dataset.ch,sc=SEDIT.filter(x=>/^\d\d:\d\d$/.test(x.t)).map(x=>({d:+x.d,t:x.t}));const c=chOf(id);if(c)c.schedule=sc;db.collection('tasks').doc('yt_'+id).set({schedule:sc,scheduleBy:me,scheduleAt:Date.now()},{merge:true}).then(()=>toast('График сохранён для всей команды')).catch(e=>toast('Не сохранилось: '+e.message));SCHED_EDIT='';SEDIT=null;renderSched()}
  else return false;return true}
 
+/* ---- статистика роликов для вкладки «Наши ролики» на доске ---- */
+const isoSec=s=>{const m=String(s||'').match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);return m?((+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)):0};
+const STATS_EVERY=30*60000;let STATS_AT={},STATS_RUN=false;
+async function syncStats(id,force){if(!tokOk(id))return false;const c=chOf(id);if(!c)return false;if(!force&&Date.now()-(STATS_AT[id]||0)<STATS_EVERY)return false;STATS_AT[id]=Date.now();const t=TOK[id].t;
+ const ch=await api('GET',YT+'/channels?part=contentDetails,statistics&id='+encodeURIComponent(id),null,t);const it=ch.items&&ch.items[0];if(!it)throw new Error('канал не найден');
+ const pl=it.contentDetails&&it.contentDetails.relatedPlaylists&&it.contentDetails.relatedPlaylists.uploads;let ids=[],page='';
+ for(let i=0;i<4&&pl;i++){const r=await api('GET',YT+'/playlistItems?part=contentDetails&maxResults=50&playlistId='+encodeURIComponent(pl)+(page?'&pageToken='+page:''),null,t);(r.items||[]).forEach(x=>ids.push(x.contentDetails.videoId));page=r.nextPageToken;if(!page)break}
+ const vids=[];for(let i=0;i<ids.length;i+=50){const r=await api('GET',YT+'/videos?part=snippet,statistics,contentDetails,status&id='+ids.slice(i,i+50).join(','),null,t);
+  (r.items||[]).forEach(v=>{if(v.status&&v.status.privacyStatus!=='public'&&!v.status.publishAt)return;const s=v.statistics||{},sn=v.snippet||{},th=sn.thumbnails||{};
+   vids.push({id:v.id,t:sn.title||'',p:sn.publishedAt||'',at:v.status&&v.status.publishAt||'',pv:v.status&&v.status.privacyStatus||'',v:+s.viewCount||0,l:+s.likeCount||0,c:+s.commentCount||0,d:isoSec(v.contentDetails&&v.contentDetails.duration),th:(th.high||th.medium||th.default||{}).url||''})})}
+ const st=it.statistics||{};
+ await db.collection('tasks').doc('ytstats_'+id).set({kind:'ytstats',status:'asset',title:'Ролики: '+c.title,ch:id,chTitle:c.title,handle:c.handle||'',thumb:c.thumb||'',subs:+st.subscriberCount||0,totalViews:+st.viewCount||0,videos:vids,updatedAt:Date.now(),updatedBy:me||''});
+ return true}
+async function syncAllStats(force){if(STATS_RUN)return;STATS_RUN=true;const b=$('#statsbtn');if(b&&force){b.disabled=true;b.textContent='Обновляю…'}let n=0,fail=[];
+ try{for(const c of CH){if(force&&!tokOk(c.ytId)&&canRenew(c.ytId)){try{await renew(c.ytId)}catch(e){}}if(!tokOk(c.ytId)){if(force)fail.push(c.title);continue}try{if(await syncStats(c.ytId,force))n++}catch(e){fail.push(c.title+' ('+e.message+')')}}}
+ finally{STATS_RUN=false;if(b){b.disabled=false;b.textContent='Обновить статистику роликов'}}
+ if(force)toast(n?`Статистика обновлена: ${n} ${n===1?'канал':'канала'}${fail.length?'. Не вышло: '+fail.join(', '):''}`:'Не обновилось: '+(fail.join(', ')||'войдите в каналы'))}
+
 /* ---- профиль канала ---- */
 let PROF={id:'',bs:null,kids:null};
 const kwSplit=s=>{const out=[];const re=/"([^"]+)"|(\S+)/g;let m;while((m=re.exec(s||'')))out.push(m[1]||m[2]);return out};
@@ -674,6 +692,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(schAct(a,b)){}
  else if(a==='ev')openEv(id);else if(a==='rsclose')$('#rs').close();else if(a==='rsmove')rsApply('move');else if(a==='rsnow')rsApply('now');
  else if(a==='calprev'){CALW--;renderPlan()}else if(a==='calnext'){CALW++;renderPlan()}else if(a==='caltoday'){CALW=0;renderPlan()}
+ else if(a==='stats')syncAllStats(true);
  else if(a==='profload')loadProf();else if(a==='profsave')saveProf();
  else if(a==='savepreset'){if(!SEL){toast('Сначала выберите канал');return}db.collection('tasks').doc('yt_'+SEL).set({preset:collectPreset()},{merge:true}).then(()=>toast('Настройки канала сохранены для всей команды')).catch(()=>toast('Не удалось сохранить'))}
  else if(a==='upload'){window.onbeforeunload=()=>'Идёт загрузка видео';upload()}});

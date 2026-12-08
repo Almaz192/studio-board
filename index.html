@@ -192,7 +192,7 @@ textarea.inp{min-height:84px;resize:vertical}
 .asubs button{flex:none;border:0;background:none;padding:8px 14px;border-radius:9px;min-height:40px;font-weight:600;color:var(--mute);display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
 .asubs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0003}
 .assets .filters{padding:0}
-#aq{flex:1 1 200px;max-width:300px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:16px}
+#aq,#vq{flex:1 1 200px;max-width:300px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:16px}
 .chipsrow{display:flex;flex-wrap:wrap;gap:6px}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .acard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);display:grid;gap:8px;align-content:start}
@@ -445,7 +445,7 @@ body{font-family:Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .pin.gone .pl{opacity:.6}
 /* фильтры */
 .filters{padding-block:14px 12px;gap:10px}
-#q,#aq{background:var(--card);border-color:var(--line);border-radius:10px;max-width:280px}
+#q,#aq,#vq{background:var(--card);border-color:var(--line);border-radius:10px;max-width:280px}
 .people{display:flex;gap:4px;padding:0;overflow-x:auto;flex-wrap:nowrap}
 .pf{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:none;border-radius:999px;padding:4px 10px 4px 4px;min-height:38px;font-weight:600;font-size:14px;color:var(--ink)}
 .pf:first-child{padding-left:12px}
@@ -511,6 +511,20 @@ body{font-family:Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .ap .ax:hover{opacity:1;background:var(--col)}
 .ap .axall{background:none;border:1px solid var(--line)}
 .ap button,.ap .abtn{border-radius:8px}
+.vstats{display:flex;flex-wrap:wrap;gap:8px}
+.vst{display:grid;gap:1px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13px;color:var(--mute)}
+.vst b{color:var(--ink);font-size:15px}
+.vsum{margin:0;font-size:14px;color:var(--mute)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
+.vcard2{display:grid;gap:4px;text-decoration:none;color:var(--ink);align-content:start}
+.vthumb{position:relative;display:block;border-radius:12px;overflow:hidden;background:var(--col);aspect-ratio:16/9}
+.vthumb.sh{aspect-ratio:9/16}
+.vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vcard2:hover .vthumb{outline:2px solid var(--ink);outline-offset:2px}
+.vbadge{position:absolute;left:6px;top:6px;background:#ff8a00;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px}
+.vt{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vm{font-size:14px}.vm b{font-weight:800}
+.vm2{font-size:12px;color:var(--mute)}
 .moredone{border:1px dashed var(--line);background:none;border-radius:10px;min-height:40px;font-weight:600;font-size:14px;color:var(--mute)}
 .moredone:hover{border-color:var(--ink);color:var(--ink)}
 .card.just{outline:3px solid var(--blue);outline-offset:2px;transition:outline-color .6s}
@@ -530,7 +544,7 @@ body{font-family:Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 <p id="banner" class="banner band" hidden></p>
 <header class="top band" data-anchor="top">
 <div class="brand"><span class="rec" aria-hidden="true"></span><h1>Студия</h1></div>
-<nav class="tabs" aria-label="Разделы"><button data-act="view" data-view="board">Задачи</button><button data-act="view" data-view="scripts">Сценарии</button><button data-act="view" data-view="calls">Созвоны</button><button data-act="view" data-view="assets">Assets</button></nav>
+<nav class="tabs" aria-label="Разделы"><button data-act="view" data-view="board">Задачи</button><button data-act="view" data-view="scripts">Сценарии</button><button data-act="view" data-view="calls">Созвоны</button><button data-act="view" data-view="vids">Наши ролики</button><button data-act="view" data-view="assets">Assets</button></nav>
 <div class="right"><span id="online" class="online"></span><span id="sync">Подключаюсь…</span><a class="btn ghost" href="upload/">Публикации</a><button class="btn me" id="meBtn" data-act="me">Кто я?</button><button class="btn primary" data-act="new">+ Задача</button></div>
 </header>
 <div id="alert" class="alert band" hidden role="status"></div>
@@ -539,6 +553,7 @@ body{font-family:Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 <main id="team" class="team band" hidden></main>
 <main id="calls" class="calls band" hidden></main>
 <main id="scripts" class="assets band" hidden></main>
+<main id="vids" class="assets band" hidden></main>
 <main id="assets" class="assets band" hidden></main>
 
 <p class="note band" id="note">Задачи перетаскиваются между колонками. Название колонки меняется нажатием на него, остальное в меню «⋯». На телефоне статус меняется внутри задачи.</p>
@@ -638,7 +653,7 @@ function startFb(){try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.fires
  db.collection('tasks').where('status','not-in',['asset','file']).onSnapshot({includeMetadataChanges:true},q=>{S.tasks=q.docs.map(d=>Object.assign({comments:[]},d.data(),{id:d.id}));tasksReady=true;checkNewComments();sync(q.metadata.hasPendingWrites?'pend':'ok');redraw()},fail)}
 function startLocal(){const L=st('studio-board');if(L&&L.tasks&&(L.seedV||1)>=SEED.v)S=L;else{S=fresh();st('studio-board',S)}
  S.calls=S.calls||DEF_CALLS;$('#banner').innerHTML='<b>База не подключена.</b> Задачи сохраняются только в этом браузере.';$('#banner').hidden=false;sync('local');render();maybePoll()}
-function redraw(){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#assets,#scripts,.colh,.addcolf')&&ae.matches('input,textarea,select')){dirtyTeam=true;renderBoardSide();return}render();
+function redraw(){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#assets,#scripts,#vids,.colh,.addcolf')&&ae.matches('input,textarea,select')){dirtyTeam=true;renderBoardSide();return}render();
  const f=$('#tf');if(f&&f.dataset.id&&!$('#modal').hidden){const t=T(f.dataset.id);if(t)refreshComments(t)}}
 function renderBoardSide(){const m=P(me);$('#meBtn').innerHTML=m?`${av(m)}<span>${esc(m.name)}</span>`:'Кто я?'}
 
@@ -800,7 +815,7 @@ async function runImports(){if(IMPORTING||mode!=='fb'||!db)return;IMPORTING=true
  for(const f of IMPORTS){const k=f.replace(/[^a-z0-9]+/gi,'_');if(done[k])continue;const list=await fetch(f+'?v='+Date.now()).then(r=>r.ok?r.json():[]);
   for(const c of list){const{id,...o}=c;if(!/^cmp_[a-z0-9_]+$/.test(id||''))continue;const ref=db.collection('tasks').doc(id);if(!(await ref.get()).exists)await ref.set(Object.assign(o,{kind:'competitor',status:'asset',by:'almaz',at:Date.now()}))}
   await db.collection('studio').doc('meta').set({imported:{[k]:true}},{merge:true})}}catch(e){console.warn('Импорт не прошёл',e)}}
-function startAssets(){db.collection('tasks').where('status','==','asset').onSnapshot(q=>{AS=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));backfill();runImports();if(UI.view==='assets'||UI.view==='scripts')redraw()},e=>console.error(e))}
+function startAssets(){db.collection('tasks').where('status','==','asset').onSnapshot(q=>{AS=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));backfill();runImports();if(UI.view==='assets'||UI.view==='scripts'||UI.view==='vids')redraw()},e=>console.error(e))}
 document.addEventListener('paste',async e=>{const cd=e.clipboardData;if(!cd)return;const files=[...cd.files||[]];
  if($('#af')&&!$('#modal').hidden){if(files.length){e.preventDefault();takeFile(files[0])}return}
  if(UI.view!=='assets'||!$('#modal').hidden)return;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea'))return;
@@ -812,7 +827,7 @@ document.addEventListener('drop',e=>{if(!(UI.view==='assets'||$('#af')))return;i
  if($('#af')&&!$('#modal').hidden){takeFile(f);return}if(f.type.startsWith('image/')){assetForm('inspo',null,{});takeFile(f)}else if(f.type.startsWith('audio/')){assetForm('music',null,{});takeFile(f)}});
 document.addEventListener('change',e=>{if(e.target.id==='af-file'&&e.target.files[0])takeFile(e.target.files[0])});
 document.addEventListener('submit',e=>{if(e.target.id!=='af')return;e.preventDefault();saveAssetForm(e.target)});
-document.addEventListener('input',e=>{if(e.target.id==='aq'){UI.aq=e.target.value;saveUI();const pos=e.target.selectionStart;renderAssets();const q=$('#aq');q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}});
+document.addEventListener('input',e=>{if(e.target.id==='vq'){UI.vq=e.target.value;saveUI();const pos=e.target.selectionStart;renderVids();const q=$('#vq');q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}return}if(e.target.id==='aq'){UI.aq=e.target.value;saveUI();const pos=e.target.selectionStart;renderAssets();const q=$('#aq');q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}});
 
 /* ---- Assets: сценарии и генератор промптов ---- */
 const RUBRICS={history:['Unique History','Unique Humans'],whatif:['Creative Situations (что если…)','Every … does (нации и регионы)','Numbers on Head'],gens:['Generation vs Generation','Health',"That's Why"]};
@@ -994,10 +1009,32 @@ return `<section class="pcard"><div class="ph">${avOn(p,'xl')}<div><b>${esc(p.na
 const chs=`<section><h2>Каналы и ниши</h2><div class="cgrid">${S.channels.map(c=>{const ts=S.tasks.filter(t=>t.ch===c.id),dn=ts.filter(t=>t.status==='done').length;return `<div class="ccard" style="--c:${col(c.color)}"><div class="sh"><i class="dot"></i><b>${esc(c.name)}</b><span class="sub" style="margin-left:auto">${dn} из ${ts.length} готово</span></div><div class="bar"><i style="--c:${col(c.color)};width:${ts.length?dn/ts.length*100:0}%"></i></div><p>${esc(c.niche||'Ниша не описана')}</p></div>`}).join('')}</div><p class="sub" style="margin-top:8px">Названия и ниши меняются кнопкой «Каналы» вверху.</p></section>`;
 $('#team').innerHTML=chs+flow+`<section><h2>Люди и задачи</h2><p class="sub" style="margin-bottom:12px">У каждого может быть несколько ролей: задачу можно дать любому, а роли ниже показывают, кто за что отвечает в первую очередь.</p><div class="pgrid">${cards}</div></section>`}
 function render(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===UI.view));
-if(!['board','scripts','calls','assets'].includes(UI.view))UI.view='board';const v=UI.view,b=v==='board';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.view===v));$('#board').hidden=!b;$('#tools').hidden=!b;$('#note').hidden=!b;$('#team').hidden=true;$('#calls').hidden=v!=='calls';$('#assets').hidden=v!=='assets';$('#scripts').hidden=v!=='scripts';
-if(b){renderPeople();renderChips();renderBoard()}else if(v==='calls')renderCalls();else if(v==='assets'||v==='scripts')renderAssets();dirtyTeam=false;renderBoardSide();renderAlert();renderOnline();curSoon();
+if(!['board','scripts','calls','assets','vids'].includes(UI.view))UI.view='board';const v=UI.view,b=v==='board';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.view===v));$('#board').hidden=!b;$('#tools').hidden=!b;$('#note').hidden=!b;$('#team').hidden=true;$('#calls').hidden=v!=='calls';$('#assets').hidden=v!=='assets';$('#scripts').hidden=v!=='scripts';$('#vids').hidden=v!=='vids';
+if(b){renderPeople();renderChips();renderBoard()}else if(v==='calls')renderCalls();else if(v==='vids')renderVids();else if(v==='assets'||v==='scripts')renderAssets();dirtyTeam=false;renderBoardSide();renderAlert();renderOnline();curSoon();
 if(document.activeElement!==$('#q'))$('#q').value=UI.q}
 const saveUI=()=>st('studio-ui',UI);
+
+/* ---- вкладка «Наши ролики»: статистика наших каналов ---- */
+const nfmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+' млн':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace('.',',')+' тыс':String(n||0);
+const agoTxt=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<1?'только что':m<60?m+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'};
+function renderVids(){const el=$('#vids');if(!el)return;const S2=AS.filter(a=>a.kind==='ytstats').sort((a,b)=>(a.chTitle||'').localeCompare(b.chTitle||''));
+ const ch=UI.vch||'*',sort=UI.vsort||'new',q=(UI.vq||'').trim().toLowerCase(),fmt=UI.vfmt||'short';
+ if(mode!=='fb'){el.innerHTML='<p class="sub">Раздел работает, когда сайт подключён к базе.</p>';return}
+ if(!S2.length){el.innerHTML=`<div class="ahead"><h2>Наши ролики</h2></div><div class="empty">Статистики пока нет. Откройте <a href="upload/">Публикации</a>, войдите в каналы и нажмите «Обновить статистику роликов». После этого ролики всех каналов появятся здесь для всей команды.</div>`;return}
+ let all=[];S2.forEach(s=>(s.videos||[]).forEach(v=>all.push(Object.assign({chId:s.ch,chTitle:s.chTitle},v))));
+ const pubT=v=>new Date(v.at&&v.pv!=='public'?v.at:v.p).getTime()||0;
+ let L=all.filter(v=>(ch==='*'||v.chId===ch)&&(fmt==='all'||(fmt==='short'?v.d<=180:v.d>180))&&(!q||v.t.toLowerCase().includes(q)));
+ L.sort(sort==='views'?(a,b)=>b.v-a.v:(a,b)=>pubT(b)-pubT(a));
+ const sel=S2.filter(s=>ch==='*'||s.ch===ch),tv=L.reduce((s,v)=>s+v.v,0),avg=L.length?Math.round(tv/L.length):0,best=L.slice().sort((a,b)=>b.v-a.v)[0];
+ const upd=Math.min(...S2.map(s=>s.updatedAt||0));
+ const cards=L.map(v=>{const sch=v.pv!=='public'&&v.at;return `<a class="vcard2" href="https://www.youtube.com/${v.d<=180?'shorts/':'watch?v='}${esc(v.id)}" target="_blank" rel="noopener"><span class="vthumb${v.d<=180?' sh':''}"><img src="https://i.ytimg.com/vi/${esc(v.id)}/${v.d<=180?'oar2':'hqdefault'}.jpg" alt="" loading="lazy" onload="if(this.naturalWidth<=120&&!this.dataset.f){this.dataset.f=1;this.src='${esc(v.th||'')}'}">${sch?'<span class="vbadge">Запланировано</span>':''}</span>
+  <span class="vt">${esc(v.t)}</span><span class="vm"><b>${nfmt(v.v)}</b> просмотров</span><span class="vm2">${esc(ch==='*'?v.chTitle+', ':'')}${esc(new Date(pubT(v)).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}, ${nfmt(v.l)} ♥, ${nfmt(v.c)} комм.</span></a>`}).join('');
+ el.innerHTML=`<div class="ahead"><h2>Наши ролики</h2><span class="sub">обновлено ${esc(agoTxt(upd))}</span><a class="btn" href="upload/" style="margin-left:auto;text-decoration:none;color:inherit">Обновить в Публикациях</a></div>
+ <div class="vstats">${sel.map(s=>`<div class="vst"><b>${esc(s.chTitle)}</b><span>${nfmt(s.subs)} подписчиков</span><span>${nfmt(s.totalViews)} просмотров всего</span></div>`).join('')}</div>
+ <div class="filters"><input id="vq" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию" value="${esc(UI.vq||'')}"><div class="chipsrow">${[['*','Все каналы'],...S2.map(s=>[s.ch,s.chTitle])].map(([id,n])=>`<button class="chip" data-act="vch" data-id="${esc(id)}" aria-pressed="${ch===id}">${esc(n)}</button>`).join('')}</div>
+ <div class="chipsrow">${[['short','Shorts'],['long','Длинные'],['all','Все']].map(([k,n])=>`<button class="chip" data-act="vfmt" data-id="${k}" aria-pressed="${fmt===k}">${n}</button>`).join('')}<span style="width:8px"></span>${[['new','Сначала новые'],['views','По просмотрам']].map(([k,n])=>`<button class="chip" data-act="vsort" data-id="${k}" aria-pressed="${sort===k}">${n}</button>`).join('')}</div></div>
+ <p class="vsum">${L.length} ${plural(L.length,['ролик','ролика','роликов'])}, ${nfmt(tv)} просмотров, в среднем ${nfmt(avg)}${best?`. Лучший: «${esc(short(best.t))}» — ${nfmt(best.v)}`:''}</p>
+ ${L.length?`<div class="vgrid">${cards}</div>`:'<div class="empty">По этим фильтрам роликов нет.</div>'}`}
 
 /* ---- вкладка «Сценарии» ---- */
 function renderScripts(){$('#assets').innerHTML='';const chs=[['*','Все каналы',null],...S.channels.map(c=>[c.id,c.name,c.color]),['','Общее','#9aa3b2']],n=AS.filter(a=>a.kind==='script').length;
@@ -1109,6 +1146,7 @@ if(a==='view'){UI.view=b.dataset.view;saveUI();render()}
 else if(a==='who'){UI.who=UI.who===id?'':id;saveUI();render()}
 else if(a==='ch'){UI.ch=UI.ch===id&&id!=='*'?'*':id;saveUI();render()}
 else if(a==='hot'){UI.hot=!UI.hot;saveUI();render()}
+else if(a==='vch'||a==='vsort'||a==='vfmt'){UI[a]=b.dataset.id;saveUI();renderVids()}
 else if(a==='doneall'){UI.doneAll=!UI.doneAll;saveUI();renderBoard()}
 else if(a==='new'){if(!canEdit())return;const pre={status:b.dataset.st||defSt()};if(b.dataset.who)pre.who=[b.dataset.who];openTask(null,pre)}
 else if(a==='open')openTask(id);
