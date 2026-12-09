@@ -1,0 +1,21 @@
+name: Статистика роликов
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # каждые 30 минут
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/yt-stats.mjs', '.github/workflows/yt-stats.yml']
+permissions:
+  contents: read
+concurrency: yt-stats
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/yt-stats.mjs
