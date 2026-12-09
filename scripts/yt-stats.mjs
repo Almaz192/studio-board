@@ -61,7 +61,11 @@ async function syncChannel(c) {
   try { page = await yt(`https://www.youtube.com/channel/${id}/shorts`); shorts = parseShortsPage(page); subs = parseSubs(page); } catch (e) { console.warn('Страница Shorts недоступна:', e.message); }
   const old = await getDoc('ytstats_' + id) || {};
   const map = new Map((old.videos || []).map(v => [v.id, v]));
-  for (const v of rss) map.set(v.id, Object.assign({}, map.get(v.id), v));
+  for (const v of rss) {
+    const prev = map.get(v.id) || {};
+    // RSS иногда отдаёт 0 лайков или просмотров: известное ненулевое значение не затираем
+    map.set(v.id, Object.assign({}, prev, v, { v: v.v || prev.v || 0, l: v.l || prev.l || 0, th: v.th || prev.th || '' }));
+  }
   const inRss = new Set(rss.map(v => v.id));
   for (const s of shorts) {
     const prev = map.get(s.id);
